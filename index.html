@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>Untitled</title>
+  <link rel="stylesheet" href="./style.css">
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Arm Wrestle Tycoon</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <h1>Arm Wrestle Tycoon</h1>
+      </div>
+      <div class="stats">
+        <span class="chip">💰 Монеты: <strong id="coins">0</strong></span>
+        <span class="chip">🏆 Рейтинг: <strong id="rating">0</strong></span>
+        <button id="reset">Сбросить</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- LEFT: PLAYER -->
+      <section class="card">
+        <h2>Ты</h2>
+        <div class="fighter">
+          <div class="avatar"><span class="badge" id="pClass">Новичок</span></div>
+          <div class="block">
+            <div class="row">Уровень <strong id="pLvl">1</strong> • Опыт <strong id="pXp">0</strong>/<span id="pXpMax">50</span></div>
+            <div class="row">Сила <div class="bar"><div id="pPow" class="fill"></div></div><span id="pPowV">5</span></div>
+            <div class="row">Выносливость <div class="bar"><div id="pSta" class="fill"></div></div><span id="pStaV">5</span></div>
+            <div class="row">Реакция <div class="bar"><div id="pSpd" class="fill"></div></div><span id="pSpdV">5</span></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="line">
+            <div>🏋️ Тренировка (случайный стат)</div>
+            <button id="train">Тренить (5💰)</button>
+          </div>
+          <div class="line"><div>🛠️ Улучшения</div></div>
+          <div id="shopRows"></div>
+        </div>
+      </section>
+
+      <!-- CENTER: ARENA -->
+      <section class="card arena">
+        <h2>Арена</h2>
+        <div class="labels">
+          <div>Ты</div><div id="oppName">Соперник</div>
+        </div>
+
+        <!-- Полоса перетягивания -->
+        <div class="tug" id="tug">
+          <div class="mid"></div>
+          <div class="cursor" id="cursor" style="left:50%"></div>
+        </div>
+
+        <!-- Простые руки (SVG) -->
+        <div class="ring">
+          <div class="rope"></div>
+          <svg class="arm" id="armL" viewBox="0 0 300 170">
+            <path d="M10,80 C40,40 90,30 140,50 C160,58 178,75 190,95 L220,95 C240,95 245,110 235,120 L200,120 C185,120 165,110 150,100 C120,80 80,85 50,100 C30,110 10,100 10,80 Z"
+                  fill="#1b2740" stroke="#2b3a5c" stroke-width="2"/>
+            <circle cx="225" cy="118" r="14" fill="#162239" stroke="#2b3a5c"/>
+          </svg>
+          <svg class="arm" id="armR" viewBox="0 0 300 170" style="transform:scaleX(-1)">
+            <path d="M10,80 C40,40 90,30 140,50 C160,58 178,75 190,95 L220,95 C240,95 245,110 235,120 L200,120 C185,120 165,110 150,100 C120,80 80,85 50,100 C30,110 10,100 10,80 Z"
+                  fill="#2a1b40" stroke="#4a2b5c" stroke-width="2"/>
+            <circle cx="225" cy="118" r="14" fill="#201639" stroke="#4a2b5c"/>
+          </svg>
+        </div>
+
+        <div class="controls">
+          <button id="fight" class="primary">▶️ Бой</button>
+          <button id="special">⚡ Рывок</button>
+          <button id="heal">🧃 Отдых</button>
+          <div class="meter">🔋 Энергия <div class="g"><div id="energy" class="f"></div></div><span id="energyPct">0%</span></div>
+          <div class="meter">🫀 Ста <div class="g"><div id="staminaF" class="f"></div></div><span id="staminaPct">100%</span></div>
+        </div>
+      </section>
+
+      <!-- RIGHT: OPPONENT -->
+      <section class="card">
+        <h2>Соперник</h2>
+        <div class="block">
+          <div class="row">Имя: <strong id="oTitle">Претендент</strong></div>
+          <div class="row">Уровень: <strong id="oLvl">1</strong></div>
+          <div class="row">Сила <div class="bar"><div id="oPow" class="fill"></div></div><span id="oPowV">5</span></div>
+          <div class="row">Выносливость <div class="bar"><div id="oSta" class="fill"></div></div><span id="oStaV">5</span></div>
+          <div class="row">Реакция <div class="bar"><div id="oSpd" class="fill"></div></div><span id="oSpdV">5</span></div>
+        </div>
+
+        <div class="section">
+          <div class="line"><div>🎲 Новый соперник</div><button id="reroll">Сгенерировать</button></div>
+          <div class="line">
+            <div>📈 Сложность</div>
+            <div class="grp">
+              <button data-diff="0.9">Лёгкий</button>
+              <button data-diff="1.0" class="primary">Норма</button>
+              <button data-diff="1.2" class="danger">Жёсткий</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
+<!-- partial -->
+  <script  src="./script.js"></script>
+
+</body>
+</html>
