@@ -317,7 +317,8 @@ button.btn,.nav button{display:inline-flex;align-items:center;justify-content:ce
 .dossier-social-stat strong{font-size:25px!important;line-height:1;}
 .dossier-social-stat span{font-size:13px;letter-spacing:.02em;}
 @media(max-width:720px){
- .home-dashboard{padding-bottom:112px!important;}
+ main{padding-bottom:112px!important;}
+ .home-dashboard{padding-bottom:0!important;}
  .home-bottom-nav{position:fixed;z-index:90;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px 5px 7px;border:1px solid rgba(205,177,119,.38);border-radius:19px;background:linear-gradient(145deg,rgba(27,39,39,.97),rgba(9,15,17,.98));box-shadow:0 12px 35px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.06);backdrop-filter:blur(20px);}
  .home-bottom-nav button{position:relative;display:flex;min-width:0;min-height:57px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 1px;border:0;border-radius:12px;background:transparent;color:#89968f;font-size:10px;white-space:nowrap;transition:background .2s ease,color .2s ease;}
  .home-bottom-nav button .nav-icon{display:grid;place-items:center;width:31px;height:29px;border:1px solid transparent;border-radius:9px;color:currentColor;}
@@ -350,10 +351,10 @@ button.btn,.nav button{display:inline-flex;align-items:center;justify-content:ce
   </div>
 </section>
 <div class="wrap">
-<header class="top"><div class="brand-side"><button class="menu-toggle" id="menuToggle" aria-label="Открыть меню">☰</button><button class="community-shortcut" id="communityShortcut" type="button" onclick="showPage('community')" aria-label="Открыть сообщество">♧ <span>Сообщество</span></button><div><div class="brand">THE NORTHERN PATH · TRAINING SYSTEM</div><h1>VALHALLA</h1><div class="sub"><span class="arm-label">ARM</span><span class="wrestling-word">WRESTLING</span></div></div></div><button class="account-button" id="accountButton" type="button" aria-label="Открыть профиль"><span class="account-glyph">ᛟ</span><span class="account-indicator" id="accountIndicator"></span></button></header>
+<header class="top"><div class="brand-side"><button class="menu-toggle" id="menuToggle" aria-label="Открыть меню">☰</button><div><div class="brand">THE NORTHERN PATH · TRAINING SYSTEM</div><h1>VALHALLA</h1><div class="sub"><span class="arm-label">ARM</span><span class="wrestling-word">WRESTLING</span></div></div></div><button class="account-button" id="accountButton" type="button" aria-label="Открыть профиль"><span class="account-glyph">ᛟ</span><span class="account-indicator" id="accountIndicator"></span></button></header>
 
-<div class="menu-shade" id="menuShade"></div><aside class="sidebar" id="sidebar" aria-label="Главная навигация"><div class="side-head"><div><div class="eyebrow">THE NORTHERN PATH</div><div class="side-title">VALHALLA</div><div class="muted side-sub">ARM WRESTLING</div></div><button class="menu-close" id="menuClose" aria-label="Закрыть меню">×</button></div><div class="side-caption">ПУТЬ АТЛЕТА</div><nav class="side-nav" aria-label="Разделы приложения">
-<button class="active" data-page="home"><span>ᚦ</span>Зал воина</button><button data-page="profile"><span>ᛟ</span>Профиль атлета</button><button data-page="training"><span>ᚱ</span>Тренировки</button><button data-page="development"><span>ᛉ</span>Развитие</button><button data-page="path"><span>ᚠ</span>Путь воина</button><button data-page="academy"><span>ᚨ</span>Академия армрестлинга</button><button data-page="history"><span>ᚲ</span>Летопись</button><button data-page="achievements"><span>ᛃ</span>Достижения</button><button data-page="community"><span>ᛟ</span>Сообщество</button><button data-page="data"><span>⚙</span>Настройки и архив</button></nav><div class="side-foot">DISCIPLINE · STRENGTH · HONOUR</div></aside>
+<div class="menu-shade" id="menuShade"></div><aside class="sidebar" id="sidebar" aria-label="Главная навигация"><div class="side-head"><div><div class="eyebrow">THE NORTHERN PATH</div><div class="side-title">VALHALLA</div><div class="muted side-sub">ARM WRESTLING</div></div><button class="menu-close" id="menuClose" aria-label="Закрыть меню">×</button></div><div class="side-caption">ДОПОЛНИТЕЛЬНЫЕ РАЗДЕЛЫ</div><nav class="side-nav" aria-label="Разделы приложения">
+<button data-page="path"><span>ᚠ</span>Путь воина</button><button data-page="academy"><span>ᚨ</span>Академия армрестлинга</button><button data-page="history"><span>ᚲ</span>Летопись</button><button data-page="achievements"><span>ᛃ</span>Достижения</button><button data-page="data"><span>⚙</span>Настройки и архив</button></nav><div class="side-foot">DISCIPLINE · STRENGTH · HONOUR</div></aside>
 <main>
 <section id="home" class="page active home-dashboard">
   <div class="home-welcome">
@@ -390,13 +391,7 @@ button.btn,.nav button{display:inline-flex;align-items:center;justify-content:ce
     <button type="button" onclick="showPage('path')"><span>ᚠ</span><strong>Специализация</strong><small>Твой путь развития</small><b>↗</b></button>
     <button type="button" onclick="showPage('achievements')"><span>✦</span><strong>Достижения</strong><small>Награды и рекорды</small><b>↗</b></button>
   </div>
-  <nav class="home-bottom-nav" aria-label="Быстрая навигация">
-     <button class="active" type="button" onclick="showPage('home')" aria-label="Главная"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7v9.2a1.3 1.3 0 0 1-1.3 1.3h-4.6v-6.2h-5.2V21H4.8a1.3 1.3 0 0 1-1.3-1.3z"/></svg></span><small>Главная</small></button>
-     <button type="button" onclick="showPage('training')" aria-label="Тренировки"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8v8M2.8 10v4M19 8v8m2.2-6v4M5 12h14M8 5l8 14"/></svg></span><small>Тренировки</small></button>
-     <button type="button" onclick="showPage('development')" aria-label="Прогресс"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5 9 13l3.3 2.8L20 7.5M14.5 7.5H20v5.5"/><path d="M4 21h16"/></svg></span><small>Прогресс</small></button>
-     <button type="button" onclick="showPage('community')" aria-label="Сообщество"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3.5 19c.4-3.2 2.3-5 5.5-5s5.1 1.8 5.5 5M14 14.5c3.7-.7 6 1 6.5 4.5"/></svg></span><small>Сообщество</small></button>
-     <button type="button" onclick="showPage('profile')" aria-label="Профиль"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.6-4.1 3.1-6.2 7.5-6.2s6.9 2.1 7.5 6.2"/></svg></span><small>Профиль</small></button>
-   </nav>
+  
 </section>
 <section id="development" class="page">
  <div class="development-hero card">
@@ -477,7 +472,14 @@ button.btn,.nav button{display:inline-flex;align-items:center;justify-content:ce
 
 <div id="memberProfileModal" class="member-profile-page" style="display:none" role="dialog" aria-modal="true" aria-labelledby="memberProfileTitle"><div class="member-profile-shell"><div class="member-page-top"><button type="button" class="btn" id="memberProfileClose">← Назад</button></div><h2 id="memberProfileTitle">Профиль игрока</h2><div id="memberProfileContent"></div></div></div>
 <div id="communitySubpage" class="member-profile-page" style="display:none" role="dialog" aria-modal="true"><div class="member-profile-shell"><div class="member-page-top"><button type="button" class="btn" id="communitySubpageBack">← Назад</button><span class="eyebrow" id="communitySubpageEyebrow">THE GREAT HALL</span></div><h2 id="communitySubpageTitle"></h2><div id="communitySubpageContent"></div></div></div>
-</main><div class="footer">VALHALLA 3.0 · DISCIPLINE · STRENGTH · HONOUR</div></div><div class="toast" id="toast"></div>
+</main>
+<nav class="home-bottom-nav" aria-label="Быстрая навигация">
+     <button class="active" type="button" onclick="showPage('home')" aria-label="Главная"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7v9.2a1.3 1.3 0 0 1-1.3 1.3h-4.6v-6.2h-5.2V21H4.8a1.3 1.3 0 0 1-1.3-1.3z"/></svg></span><small>Главная</small></button>
+     <button type="button" onclick="showPage('training')" aria-label="Тренировки"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8v8M2.8 10v4M19 8v8m2.2-6v4M5 12h14M8 5l8 14"/></svg></span><small>Тренировки</small></button>
+     <button type="button" onclick="showPage('development')" aria-label="Прогресс"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5 9 13l3.3 2.8L20 7.5M14.5 7.5H20v5.5"/><path d="M4 21h16"/></svg></span><small>Прогресс</small></button>
+     <button type="button" onclick="showPage('community')" aria-label="Сообщество"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3.5 19c.4-3.2 2.3-5 5.5-5s5.1 1.8 5.5 5M14 14.5c3.7-.7 6 1 6.5 4.5"/></svg></span><small>Сообщество</small></button>
+     <button type="button" onclick="showPage('profile')" aria-label="Профиль"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.6-4.1 3.1-6.2 7.5-6.2s6.9 2.1 7.5 6.2"/></svg></span><small>Профиль</small></button>
+   </nav><div class="footer">VALHALLA 3.0 · DISCIPLINE · STRENGTH · HONOUR</div></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_PROJECT_ID='njtdntewgmekrziewddh'; // фиксированный ID проекта — не менять
