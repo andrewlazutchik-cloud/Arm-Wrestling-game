@@ -367,6 +367,8 @@ input,select,textarea{font-size:16px;}
  <div class="community-foot muted" id="communityStatus">Войди в аккаунт, чтобы открыть онлайн-сообщество.</div>
 </section>
 
+
+<div id="memberProfileModal" class="modal-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#050b13eF;overflow:auto;padding:18px;" role="dialog" aria-modal="true" aria-labelledby="memberProfileTitle"><div class="card" style="max-width:560px;margin:30px auto;padding:22px;position:relative"><button type="button" class="btn" id="memberProfileClose" style="float:right">Закрыть</button><div class="eyebrow">WARRIOR DOSSIER</div><h2 id="memberProfileTitle">Досье воина</h2><div id="memberProfileContent"></div></div></div>
 </main><div class="footer">VALHALLA · DISCIPLINE IS THE BRIDGE BETWEEN GOALS AND ACHIEVEMENT</div></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -550,7 +552,7 @@ initAuth();
  const accepted=f.map(rel=>({rel,profile:byId(rel.requester_id===currentUser.id?rel.addressee_id:rel.requester_id)})).filter(x=>x.profile);$('communityFriends').innerHTML='<div class="eyebrow">ТВОИ ДРУЗЬЯ</div>'+(accepted.length?accepted.map(({rel,profile:q})=>row(q.display_name,`${q.rank_title} · ${q.xp} XP · ${q.sessions} тренировок`,`<button class="btn" data-friend-remove="${rel.id}">Удалить</button>`)).join(''):empty('Пока нет друзей. Найди игроков и отправь заявку.'));
  $('communityFriends').innerHTML+=(out.length?'<div class="eyebrow" style="margin-top:14px">ИСХОДЯЩИЕ ЗАЯВКИ</div>'+out.map(rel=>{const q=byId(rel.addressee_id);return row(q?.display_name||'Игрок',`${q?.rank_title||'Начинающий'} · Ожидает ответа`,`<button class="btn" data-friend-cancel="${rel.id}">Отменить заявку</button>`)}).join(''):'');
  myClan=mem[0]||null;const inviteClanId=new URLSearchParams(location.search).get('clan');if(inviteClanId&&!myClan){const invitedClan=c.find(x=>x.id===inviteClanId);if(invitedClan?.is_open&&confirm(`Вступить в открытый клан «${invitedClan.name}»?`)){const {error:joinInviteError}=await db().from('valhalla_clan_members').insert({clan_id:inviteClanId,user_id:currentUser.id,role:'member'});if(joinInviteError)throw joinInviteError;const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete('clan');history.replaceState(history.state,'',cleanUrl.toString());status('Ты вступил в клан по ссылке.');return await loadCommunity()}else if(invitedClan&&!invitedClan.is_open){status('Этот клан закрытый. Для вступления дождись персонального приглашения.')}}const ownClan=myClan?c.find(x=>x.id===myClan.clan_id):null;$('communityMyClan').innerHTML=ownClan?row(ownClan.name,`${myClan.role==='leader'?'Лидер':myClan.role==='officer'?'Офицер':'Участник'} · ${ownClan.is_open?'Открытый':'Закрытый'} клан`,`${ownClan.is_open?`<button class="btn" data-clan-open="${ownClan.id}">Скопировать ссылку</button>`:''}<button class="btn" data-clan-leave="${ownClan.id}">Покинуть</button>`):empty('Ты пока не состоишь в клане. Найди открытый или создай свой.');
- $('communityLeaderboard').innerHTML=p.length?p.slice(0,15).map((q,i)=>`<div class="community-item"><div class="community-item-main"><strong><span class="community-rank">#${i+1}</span> ${esc(q.display_name)}</strong><small>${esc(`${q.rank_title} · ${q.xp} XP · ${q.sessions} тренировок`)}</small></div></div>`).join(''):empty('Пока нет опубликованных профилей.');
+ $('communityLeaderboard').innerHTML=p.length?p.slice(0,15).map((q,i)=>`<div class="community-item"><div class="community-item-main"><strong><span class="community-rank">#${i+1}</span> ${esc(q.display_name)}</strong><small>${esc(`${q.rank_title} · ${q.xp} XP · ${q.sessions} тренировок`)}</small></div><div class="community-actions"><button class="btn" data-profile-view="${q.id}">Досье</button></div></div>`).join(''):empty('Пока нет опубликованных профилей.');
  $('communityChallenges').innerHTML=chs.length?chs.map(x=>{const done=joined.has(x.id),progress=joined.get(x.id)||0;return row(x.title,`${x.metric==='sessions'?'Тренировки':x.metric==='tech'?'Технические сессии':'XP'} · ${done?`твой прогресс ${progress}/${x.target}`:`цель ${x.target}`} · до ${new Date(x.ends_at).toLocaleDateString()}`,done?'<span class="tag">УЧАСТВУЕШЬ</span>':`<button class="btn primary" data-challenge-join="${x.id}">Участвовать</button>`)}).join(''):empty('Активных испытаний пока нет. Создай первое.');
  status(`Онлайн-зал обновлён · ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`);
  }catch(e){status('Ошибка загрузки сообщества: '+(e.message||String(e))+' · Проверь SQL-миграцию и политики доступа.')}finally{busy=false}}
@@ -577,7 +579,7 @@ initAuth();
     else if(rel?.status==='pending'&&rel.addressee_id===currentUser.id)friendAction=`<button class="btn primary" data-friend-accept="${rel.id}">Принять заявку</button>`;
     else friendAction=`<button class="btn primary" data-friend-add="${x.id}">Добавить</button>`;
     const clanAction=canInvite?`<button class="btn" data-clan-invite="${x.id}">В клан</button>`:'';
-    return row(x.display_name,`${x.rank_title} · ${x.xp} XP · ${x.sessions} тренировок`,friendAction+clanAction);
+    return row(x.display_name,`${x.rank_title} · ${x.xp} XP · ${x.sessions} тренировок`,`<button class="btn" data-profile-view="${x.id}">Досье</button>`+friendAction+clanAction);
    }).join('');
   }catch(err){$('communitySearchResults').innerHTML=empty('Не удалось выполнить поиск.');msg('Ошибка поиска: '+(err.message||String(err)));}
  });
@@ -606,6 +608,52 @@ initAuth();
  // A user arriving from an invite URL can open the community page; membership remains subject to the clan's access policy.
  const invite=new URLSearchParams(location.search).get('clan');if(invite){window.showPage('community');setTimeout(()=>$('communityClanSearch').value='',100)}
 })();
+
+// Member profile: all private fields are fetched through a server-side privacy RPC.
+(()=>{
+ const modal=document.getElementById('memberProfileModal'); if(!modal)return;
+ const content=document.getElementById('memberProfileContent');
+ const close=()=>{modal.style.display='none';};
+ document.getElementById('memberProfileClose').addEventListener('click',close);
+ modal.addEventListener('click',e=>{if(e.target===modal)close();});
+ const avatars={axe:'⚔️',wolf:'🐺',raven:'🐦‍⬛',bear:'🐻',dragon:'🐉',eagle:'🦅',stag:'🦌',boar:'🐗',lynx:'🐈',serpent:'🐍',tiger:'🐅',falcon:'🦅',lion:'🦁',fox:'🦊',owl:'🦉',horse:'🐎'};
+ const fields=[['bio','О себе','textarea'],['city','Город','text'],['club','Клуб / команда','text'],['dominant_hand','Рабочая рука','hand'],['height_cm','Рост, см','number'],['weight_kg','Вес, кг','number'],['training_years','Стаж тренировок, лет','number']];
+ const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const val=(id)=>document.getElementById('mp_'+id)?.value??'';
+ async function openProfile(id){
+  if(!currentUser){toast('Войди в аккаунт.');return;}
+  modal.style.display='block';content.innerHTML='<p class="muted">Загружаем досье…</p>';
+  try{
+   const {data,error}=await db().rpc('valhalla_get_member_profile',{p_user_id:id}); if(error)throw error;
+   const {data:game,error:gameErr}=await db().from('valhalla_profiles').select('display_name,rank_title,xp,sessions,best_lift').eq('id',id).maybeSingle();if(gameErr)throw gameErr;
+   const self=!!data.is_self;
+   let html=`<div style="font-size:42px;margin:8px 0">${avatars[data.avatar_key]||'⚔️'}</div><h3>${escHtml(game?.display_name||'Воин')}</h3><p class="muted">${escHtml(game?.rank_title||'Начинающий')} · ${game?.xp||0} XP · ${game?.sessions||0} тренировок</p>`;
+   if(self){
+    html+='<form id="memberProfileForm"><div class="field"><label>Аватар</label><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px">'+Object.entries(avatars).map(([k,v])=>`<label style="text-align:center;border:1px solid #526174;border-radius:8px;padding:6px"><input type="radio" name="mp_avatar" value="${k}" ${data.avatar_key===k?'checked':''}>${v}</label>`).join('')+'</div></div>';
+   }
+   for(const [key,label,type] of fields){
+    const v=data[key]; if(!self&&v==null)continue;
+    if(self){const value=v??'';const input=type==='textarea'?`<textarea id="mp_${key}" maxlength="240">${escHtml(value)}</textarea>`:type==='hand'?`<select id="mp_${key}"><option value="">Не указано</option>${['Правая','Левая','Обе'].map(x=>`<option ${value===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input id="mp_${key}" type="${type}" value="${escHtml(value)}" ${type==='number'?'step="0.1"':''}>`;
+     html+=`<div class="field"><label>${label}</label>${input}<label style="display:block;margin-top:5px">Видимость <select id="mp_vis_${key}">${[['public','Все'],['friends','Только друзья'],['private','Только я']].map(([k,t])=>`<option value="${k}" ${(data.visibility?.[key]||'private')===k?'selected':''}>${t}</option>`).join('')}</select></label></div>`;
+    }else html+=`<p><strong>${label}:</strong> ${escHtml(v)}</p>`;
+   }
+   if(self)html+='<button class="btn primary" type="submit">Сохранить досье</button></form>';
+   if(!self&&!Object.keys(data).some(k=>['bio','city','club','dominant_hand','height_cm','weight_kg','training_years'].includes(k)&&data[k]!=null))html+='<p class="muted">Владелец пока не открыл сведения для просмотра.</p>';
+   content.innerHTML=html;
+   if(self)document.getElementById('memberProfileForm').addEventListener('submit',async e=>{
+    e.preventDefault();const visibility={};for(const [k] of fields)visibility[k]=val('vis_'+k);
+    const avatar=document.querySelector('input[name="mp_avatar"]:checked')?.value||'axe';
+    const payload={bio:val('bio'),city:val('city'),club:val('club'),dominant_hand:val('dominant_hand'),height_cm:val('height_cm'),weight_kg:val('weight_kg'),training_years:val('training_years'),avatar_key:avatar,visibility};
+    const {error}=await db().rpc('valhalla_save_member_profile',{p_data:payload});if(error){toast('Не удалось сохранить: '+error.message);return;}toast('Досье сохранено.');openProfile(id);
+   });
+  }catch(err){content.innerHTML=`<p class="muted">Не удалось открыть досье: ${escHtml(err.message||err)}</p>`;}
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-profile-view]');if(b){e.preventDefault();openProfile(b.dataset.profileView);}});
+ // Add an entry point to the player's own dossier in the community header.
+ const community=document.getElementById('community');
+ if(community){const head=community.querySelector('.community-hero, .community-header, header');if(head&&!document.getElementById('myMemberProfileBtn')){const b=document.createElement('button');b.id='myMemberProfileBtn';b.className='btn';b.textContent='Моё досье';b.addEventListener('click',()=>openProfile(currentUser?.id));head.appendChild(b);}}
+})();
+
 </script>
 
 </body></html>
