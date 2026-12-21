@@ -355,20 +355,22 @@ input,select,textarea{font-size:16px;}
   <div class="eyebrow">THE GREAT HALL · ONLINE</div><h2>Сообщество воинов</h2>
   <p class="muted">Друзья, кланы, испытания и общий путь. Игровые показатели публикуются отдельно от личных данных и тренировочных записей.</p>
   <div class="community-stats"><div><strong id="communityPlayerCount">—</strong><span>воинов</span></div><div><strong id="communityClanCount">—</strong><span>кланов</span></div><div><strong id="communityFriendCount">—</strong><span>друзей</span></div></div>
+  <div class="community-shortcuts"><button class="btn" id="communityMyProfileBtn">Мой профиль</button><button class="btn" id="communityFriendsBtn">Друзья <span id="communityFriendsBadge"></span></button><button class="btn primary" id="communityRankingBtn">Рейтинг воинов</button></div>
  </div>
  <div class="community-grid">
   <section class="card"><div class="eyebrow">WARRIOR SEARCH</div><h3>Найти воинов</h3><div class="field"><label for="communitySearch">Имя игрока</label><input id="communitySearch" placeholder="Начни вводить имя" maxlength="40"></div><button class="btn primary" id="communitySearchBtn">Найти</button><div id="communitySearchResults" class="community-list"></div></section>
-  <section class="card"><div class="eyebrow">YOUR CIRCLE</div><h3>Друзья и приглашения</h3><div id="communityClanInvites" class="community-list"></div><div id="communityFriendRequests" class="community-list"></div><div id="communityFriends" class="community-list"></div></section>
+  <section class="card"><div class="eyebrow">YOUR CIRCLE</div><h3>Твой круг</h3><p class="muted">Управляй дружбой и приглашениями на отдельной странице.</p><button class="btn" type="button" id="communityFriendsOpenBtn">Открыть друзей и заявки</button><div id="communityClanInvites" class="community-list"></div><div id="communityFriendRequests" class="community-list"></div></section>
   <section class="card"><div class="eyebrow">BROTHERHOOD</div><h3>Кланы</h3><div id="communityMyClan" class="community-list"></div><div class="field"><label for="communityClanSearch">Поиск клана</label><input id="communityClanSearch" placeholder="Название клана" maxlength="40"></div><button class="btn" id="communityClanSearchBtn">Найти кланы</button><div id="communityClanResults" class="community-list"></div></section>
   <section class="card"><div class="eyebrow">FOUND A CLAN</div><h3>Создать клан</h3><form id="communityCreateClan"><div class="field"><label for="communityClanName">Название</label><input id="communityClanName" maxlength="32" required placeholder="Например, Вороны Одина"></div><div class="field"><label for="communityClanDescription">Описание</label><textarea id="communityClanDescription" rows="2" maxlength="240" placeholder="Цели и принципы вашего клана"></textarea></div><label class="community-check"><input type="checkbox" id="communityClanOpen" checked> Открытый клан — можно вступить самостоятельно</label><button class="btn primary" type="submit">Создать клан</button></form></section>
   <section class="card"><div class="eyebrow">TRIALS</div><h3>Испытания</h3><div id="communityChallenges" class="community-list"></div><form id="communityCreateChallenge"><div class="field"><label for="communityChallengeTitle">Название испытания</label><input id="communityChallengeTitle" maxlength="60" required placeholder="Неделя дисциплины"></div><div class="field"><label for="communityChallengeType">Тип</label><select id="communityChallengeType"><option value="sessions">Количество завершённых тренировок</option><option value="xp">Заработанные XP</option><option value="tech">Технические сессии</option></select></div><div class="field"><label for="communityChallengeTarget">Цель</label><input id="communityChallengeTarget" type="number" min="1" max="1000" value="3" required></div><button class="btn primary" type="submit">Создать испытание</button></form></section>
-  <section class="card"><div class="eyebrow">HALL OF FAME</div><h3>Рейтинг воинов</h3><div id="communityLeaderboard" class="community-list"></div></section>
+
  </div>
  <div class="community-foot muted" id="communityStatus">Войди в аккаунт, чтобы открыть онлайн-сообщество.</div>
 </section>
 
 
-<div id="memberProfileModal" class="modal-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#050b13eF;overflow:auto;padding:18px;" role="dialog" aria-modal="true" aria-labelledby="memberProfileTitle"><div class="card" style="max-width:560px;margin:30px auto;padding:22px;position:relative"><button type="button" class="btn" id="memberProfileClose" style="float:right">Закрыть</button><div class="eyebrow">WARRIOR PROFILE</div><h2 id="memberProfileTitle">Профиль игрока</h2><div id="memberProfileContent"></div></div></div>
+<div id="memberProfileModal" class="member-profile-page" style="display:none" role="dialog" aria-modal="true" aria-labelledby="memberProfileTitle"><div class="member-profile-shell"><div class="member-page-top"><button type="button" class="btn" id="memberProfileClose">← Назад</button><span class="eyebrow">WARRIOR DOSSIER</span></div><h2 id="memberProfileTitle">Профиль игрока</h2><div id="memberProfileContent"></div></div></div>
+<div id="communitySubpage" class="member-profile-page" style="display:none" role="dialog" aria-modal="true"><div class="member-profile-shell"><div class="member-page-top"><button type="button" class="btn" id="communitySubpageBack">← Назад</button><span class="eyebrow" id="communitySubpageEyebrow">THE GREAT HALL</span></div><h2 id="communitySubpageTitle"></h2><div id="communitySubpageContent"></div></div></div>
 </main><div class="footer">VALHALLA · DISCIPLINE IS THE BRIDGE BETWEEN GOALS AND ACHIEVEMENT</div></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -549,14 +551,14 @@ initAuth();
  $('communityPlayerCount').textContent=p.length;$('communityClanCount').textContent=c.length;$('communityFriendCount').textContent=f.length;
  $('communityClanInvites').innerHTML=cinv.length?'<div class="eyebrow">ПРИГЛАШЕНИЯ В КЛАН</div>'+cinv.map(x=>{const cl=c.find(z=>z.id===x.clan_id);return row(cl?.name||'Клан', 'Приглашение от лидера клана', `<button class="btn primary" data-clan-invite-accept="${x.id}">Принять</button><button class="btn" data-clan-invite-decline="${x.id}">Отклонить</button>`)}).join(''):'';
  $('communityFriendRequests').innerHTML=inc.length?'<div class="eyebrow">ВХОДЯЩИЕ ЗАЯВКИ</div>'+inc.map(x=>{const q=byId(x.requester_id);return row(q?.display_name||'Воин',`${q?.rank_title||'Начинающий'} · ${q?.xp||0} XP`,`<button class="btn primary" data-friend-accept="${x.id}">Принять</button><button class="btn" data-friend-decline="${x.id}">Отклонить</button>`,x.requester_id)}).join(''):empty('Новых заявок в друзья нет.');
- const accepted=f.map(rel=>({rel,profile:byId(rel.requester_id===currentUser.id?rel.addressee_id:rel.requester_id)})).filter(x=>x.profile);$('communityFriends').innerHTML='<div class="eyebrow">ТВОИ ДРУЗЬЯ</div>'+(accepted.length?accepted.map(({rel,profile:q})=>row(q.display_name,`${q.rank_title} · ${q.xp} XP · ${q.sessions} тренировок`,`<button class="btn" data-friend-remove="${rel.id}">Удалить</button>`,q.id)).join(''):empty('Пока нет друзей. Найди игроков и отправь заявку.'));
- $('communityFriends').innerHTML+=(out.length?'<div class="eyebrow" style="margin-top:14px">ИСХОДЯЩИЕ ЗАЯВКИ</div>'+out.map(rel=>{const q=byId(rel.addressee_id);return row(q?.display_name||'Игрок',`${q?.rank_title||'Начинающий'} · Ожидает ответа`,`<button class="btn" data-friend-cancel="${rel.id}">Отменить заявку</button>`,rel.addressee_id)}).join(''):'');
+ const accepted=f.map(rel=>({rel,profile:byId(rel.requester_id===currentUser.id?rel.addressee_id:rel.requester_id)})).filter(x=>x.profile);$('communityFriends').innerHTML='';
+ $('communityFriendsBadge').textContent=(inc.length+out.length)||'';
  myClan=mem[0]||null;const inviteClanId=new URLSearchParams(location.search).get('clan');if(inviteClanId&&!myClan){const invitedClan=c.find(x=>x.id===inviteClanId);if(invitedClan?.is_open&&confirm(`Вступить в открытый клан «${invitedClan.name}»?`)){const {error:joinInviteError}=await db().from('valhalla_clan_members').insert({clan_id:inviteClanId,user_id:currentUser.id,role:'member'});if(joinInviteError)throw joinInviteError;const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete('clan');history.replaceState(history.state,'',cleanUrl.toString());status('Ты вступил в клан по ссылке.');return await loadCommunity()}else if(invitedClan&&!invitedClan.is_open){status('Этот клан закрытый. Для вступления дождись персонального приглашения.')}}const ownClan=myClan?c.find(x=>x.id===myClan.clan_id):null;$('communityMyClan').innerHTML=ownClan?row(ownClan.name,`${myClan.role==='leader'?'Лидер':myClan.role==='officer'?'Офицер':'Участник'} · ${ownClan.is_open?'Открытый':'Закрытый'} клан`,`${ownClan.is_open?`<button class="btn" data-clan-open="${ownClan.id}">Скопировать ссылку</button>`:''}<button class="btn" data-clan-leave="${ownClan.id}">Покинуть</button>`):empty('Ты пока не состоишь в клане. Найди открытый или создай свой.');
- $('communityLeaderboard').innerHTML=p.length?p.slice(0,15).map((q,i)=>`<div class="community-item"><div class="community-item-main"><strong><span class="community-rank">#${i+1}</span> <button type="button" class="community-profile-link" data-profile-view="${q.id}">${esc(q.display_name)}</button></strong><small>${esc(`${q.rank_title} · ${q.xp} XP · ${q.sessions} тренировок`)}</small></div></div>`).join(''):empty('Пока нет опубликованных профилей.');
+
  $('communityChallenges').innerHTML=chs.length?chs.map(x=>{const done=joined.has(x.id),progress=joined.get(x.id)||0;return row(x.title,`${x.metric==='sessions'?'Тренировки':x.metric==='tech'?'Технические сессии':'XP'} · ${done?`твой прогресс ${progress}/${x.target}`:`цель ${x.target}`} · до ${new Date(x.ends_at).toLocaleDateString()}`,done?'<span class="tag">УЧАСТВУЕШЬ</span>':`<button class="btn primary" data-challenge-join="${x.id}">Участвовать</button>`)}).join(''):empty('Активных испытаний пока нет. Создай первое.');
  status(`Онлайн-зал обновлён · ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`);
  }catch(e){status('Ошибка загрузки сообщества: '+(e.message||String(e))+' · Проверь SQL-миграцию и политики доступа.')}finally{busy=false}}
- async function act(promise,success){const {error}=await promise;if(error)throw error;msg(success);await loadCommunity()}
+ async function act(promise,success){const {error}=await promise;if(error)throw error;msg(success);await loadCommunity();if(document.getElementById('communitySubpage')?.style.display==='block'&&window.valhallaShowFriends)await window.valhallaShowFriends()}
  $('communitySearchBtn').addEventListener('click',async()=>{
   if(!needLogin())return;
   const q=$('communitySearch').value.trim();
@@ -609,54 +611,78 @@ initAuth();
  const invite=new URLSearchParams(location.search).get('clan');if(invite){window.showPage('community');setTimeout(()=>$('communityClanSearch').value='',100)}
 })();
 
-// Member profile: all private fields are fetched through a server-side privacy RPC.
+// Member profile and dedicated community screens.
 (()=>{
- const db=()=>supabaseClient;
- const modal=document.getElementById('memberProfileModal'); if(!modal)return;
- const content=document.getElementById('memberProfileContent');
- const close=()=>{modal.style.display='none';};
- document.getElementById('memberProfileClose').addEventListener('click',close);
- modal.addEventListener('click',e=>{if(e.target===modal)close();});
+ const db=()=>supabaseClient, modal=document.getElementById('memberProfileModal'), content=document.getElementById('memberProfileContent'); if(!modal)return;
+ const close=()=>{modal.style.display='none';}; document.getElementById('memberProfileClose').addEventListener('click',close);
+ const sub=document.getElementById('communitySubpage'), subContent=document.getElementById('communitySubpageContent');
+ const openSub=(eyebrow,title,html)=>{document.getElementById('communitySubpageEyebrow').textContent=eyebrow;document.getElementById('communitySubpageTitle').textContent=title;subContent.innerHTML=html;sub.style.display='block';window.scrollTo(0,0)};
+ document.getElementById('communitySubpageBack').addEventListener('click',()=>{sub.style.display='none'});
  const avatars={axe:'⚔️',wolf:'🐺',raven:'🐦‍⬛',bear:'🐻',dragon:'🐉',eagle:'🦅',stag:'🦌',boar:'🐗',lynx:'🐈',serpent:'🐍',tiger:'🐅',falcon:'🦅',lion:'🦁',fox:'🦊',owl:'🦉',horse:'🐎'};
  const fields=[['bio','О себе','textarea'],['city','Город','text'],['club','Клуб / команда','text'],['dominant_hand','Рабочая рука','hand'],['height_cm','Рост, см','number'],['weight_kg','Вес, кг','number'],['training_years','Стаж тренировок, лет','number']];
  const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const val=(id)=>document.getElementById('mp_'+id)?.value??'';
+ const val=id=>document.getElementById('mp_'+id)?.value??'';
  async function openProfile(id){
-  if(!currentUser){toast('Войди в аккаунт.');return;}
-  modal.style.display='block';content.innerHTML='<p class="muted">Загружаем профиль…</p>';
+  if(!currentUser){toast('Войди в аккаунт.');return;} modal.style.display='block';sub.style.display='none';content.innerHTML='<p class="muted">Загружаем профиль…</p>';window.scrollTo(0,0);
   try{
-   const {data,error}=await db().rpc('valhalla_get_member_profile',{p_user_id:id}); if(error)throw error;
+   const {data,error}=await db().rpc('valhalla_get_member_profile',{p_user_id:id});if(error)throw error;
    const {data:game,error:gameErr}=await db().from('valhalla_profiles').select('display_name,rank_title,xp,sessions,best_lift').eq('id',id).maybeSingle();if(gameErr)throw gameErr;
-   const self=!!data.is_self;
-   let html=`<div style="font-size:42px;margin:8px 0">${avatars[data.avatar_key]||'⚔️'}</div><h3>${escHtml(game?.display_name||'Воин')}</h3><p class="muted">${escHtml(game?.rank_title||'Начинающий')} · ${game?.xp||0} XP · ${game?.sessions||0} тренировок</p>`;
-   if(self){
-    html+='<form id="memberProfileForm"><div class="field"><label>Аватар</label><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px">'+Object.entries(avatars).map(([k,v])=>`<label style="text-align:center;border:1px solid #526174;border-radius:8px;padding:6px"><input type="radio" name="mp_avatar" value="${k}" ${data.avatar_key===k?'checked':''}>${v}</label>`).join('')+'</div></div>';
-   }
-   for(const [key,label,type] of fields){
-    const v=data[key]; if(!self&&v==null)continue;
-    if(self){const value=v??'';const input=type==='textarea'?`<textarea id="mp_${key}" maxlength="240">${escHtml(value)}</textarea>`:type==='hand'?`<select id="mp_${key}"><option value="">Не указано</option>${['Правая','Левая','Обе'].map(x=>`<option ${value===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input id="mp_${key}" type="${type}" value="${escHtml(value)}" ${type==='number'?'step="0.1"':''}>`;
-     html+=`<div class="field"><label>${label}</label>${input}<label style="display:block;margin-top:5px">Видимость <select id="mp_vis_${key}">${[['public','Все'],['friends','Только друзья'],['private','Только я']].map(([k,t])=>`<option value="${k}" ${(data.visibility?.[key]||'private')===k?'selected':''}>${t}</option>`).join('')}</select></label></div>`;
-    }else html+=`<p><strong>${label}:</strong> ${escHtml(v)}</p>`;
-   }
-   if(self)html+='<button class="btn primary" type="submit">Сохранить профиль</button></form>'; 
-   if(!self&&!Object.keys(data).some(k=>['bio','city','club','dominant_hand','height_cm','weight_kg','training_years'].includes(k)&&data[k]!=null))html+='<p class="muted">Владелец пока не открыл сведения для просмотра.</p>';
+   const self=!!data.is_self, friendCount=Number(data.friend_count||0), avatar=avatars[data.avatar_key]||'⚔️';
+   let html=`<div class="profile-identity"><div class="profile-avatar">${avatar}</div><div><h3>${escHtml(game?.display_name||'Воин')}</h3><p class="muted">${escHtml(game?.rank_title||'Начинающий')}</p></div></div><div class="profile-metrics"><div><strong>${game?.xp||0}</strong><span>XP</span></div><div><strong>${game?.sessions||0}</strong><span>тренировок</span></div><div><strong>${friendCount}</strong><span>друзей</span></div></div>`;
+   if(!self&&!data.is_friend)html+=`<div class="actions"><button class="btn primary" data-friend-add="${escHtml(id)}">Добавить в друзья</button></div>`;
+   if(self)html+='<form id="memberProfileForm" class="profile-edit-form"><h3>Настроить досье</h3><div class="field"><label>Аватар</label><div class="profile-avatar-picker">'+Object.entries(avatars).map(([k,v])=>`<label><input type="radio" name="mp_avatar" value="${k}" ${data.avatar_key===k?'checked':''}><span>${v}</span></label>`).join('')+'</div></div>';
+   for(const [key,label,type] of fields){const v=data[key];if(!self&&v==null)continue;if(self){const value=v??'';const input=type==='textarea'?`<textarea id="mp_${key}" maxlength="240">${escHtml(value)}</textarea>`:type==='hand'?`<select id="mp_${key}"><option value="">Не указано</option>${['Правая','Левая','Обе'].map(x=>`<option ${value===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input id="mp_${key}" type="${type}" value="${escHtml(value)}" ${type==='number'?'step="0.1"':''}>`;html+=`<div class="field"><label>${label}</label>${input}<label class="visibility-label">Видимость <select id="mp_vis_${key}">${[['public','Все'],['friends','Только друзья'],['private','Только я']].map(([k,t])=>`<option value="${k}" ${(data.visibility?.[key]||'private')===k?'selected':''}>${t}</option>`).join('')}</select></label></div>`;}else html+=`<div class="profile-detail"><span>${label}</span><strong>${escHtml(v)}</strong></div>`;}
+   if(self)html+='<button class="btn primary" type="submit">Сохранить профиль</button></form>';
+   if(!self&&!fields.some(([k])=>data[k]!=null))html+='<p class="muted">Владелец пока не открыл сведения для просмотра.</p>';
    content.innerHTML=html;
-   if(self)document.getElementById('memberProfileForm').addEventListener('submit',async e=>{
-    e.preventDefault();const visibility={};for(const [k] of fields)visibility[k]=val('vis_'+k);
-    const avatar=document.querySelector('input[name="mp_avatar"]:checked')?.value||'axe';
-    const payload={bio:val('bio'),city:val('city'),club:val('club'),dominant_hand:val('dominant_hand'),height_cm:val('height_cm'),weight_kg:val('weight_kg'),training_years:val('training_years'),avatar_key:avatar,visibility};
-    const {error}=await db().rpc('valhalla_save_member_profile',{p_data:payload});if(error){toast('Не удалось сохранить: '+error.message);return;}toast('Профиль сохранён.');openProfile(id);
-   });
+   if(self)document.getElementById('memberProfileForm').addEventListener('submit',async e=>{e.preventDefault();const visibility={};for(const [k] of fields)visibility[k]=val('vis_'+k);const avatarKey=document.querySelector('input[name="mp_avatar"]:checked')?.value||'axe';const payload={bio:val('bio'),city:val('city'),club:val('club'),dominant_hand:val('dominant_hand'),height_cm:val('height_cm'),weight_kg:val('weight_kg'),training_years:val('training_years'),avatar_key:avatarKey,visibility};const {error}=await db().rpc('valhalla_save_member_profile',{p_data:payload});if(error){toast('Не удалось сохранить: '+error.message);return;}toast('Профиль сохранён.');openProfile(id);});
   }catch(err){content.innerHTML=`<p class="muted">Не удалось открыть профиль: ${escHtml(err.message||err)}</p>`;}
  }
  document.addEventListener('click',e=>{const b=e.target.closest('[data-profile-view]');if(b){e.preventDefault();openProfile(b.dataset.profileView);}});
- // Add an entry point to the player's own dossier in the community header.
- const community=document.getElementById('community');
- if(community){const head=community.querySelector('.community-hero, .community-header, header');if(head&&!document.getElementById('myMemberProfileBtn')){const b=document.createElement('button');b.id='myMemberProfileBtn';b.className='btn';b.textContent='Мой профиль';b.addEventListener('click',()=>openProfile(currentUser?.id));head.appendChild(b);}}
+ // Dedicated friends page with clear separation of friends and requests.
+ window.valhallaShowFriends=async()=>{
+  if(!currentUser)return toast('Войди в аккаунт.');openSub('YOUR CIRCLE','Друзья и заявки','<p class="muted">Загружаем твой круг…</p>');
+  try{
+   const uid=currentUser.id;const [fr,inc,out]=await Promise.all([
+    db().from('valhalla_friendships').select('id,requester_id,addressee_id').eq('status','accepted').or(`requester_id.eq.${uid},addressee_id.eq.${uid}`),
+    db().from('valhalla_friendships').select('id,requester_id').eq('addressee_id',uid).eq('status','pending'),
+    db().from('valhalla_friendships').select('id,addressee_id').eq('requester_id',uid).eq('status','pending')]);
+   for(const x of [fr,inc,out])if(x.error)throw x.error;
+   const ids=[...new Set([...(fr.data||[]).map(x=>x.requester_id===uid?x.addressee_id:x.requester_id),...(inc.data||[]).map(x=>x.requester_id),...(out.data||[]).map(x=>x.addressee_id)])];
+   const pr=ids.length?await db().from('valhalla_profiles').select('id,display_name,rank_title,xp,sessions').in('id',ids):{data:[],error:null};if(pr.error)throw pr.error;const byId=id=>(pr.data||[]).find(x=>x.id===id);
+   const avatarFor=async id=>{try{const r=await db().rpc('valhalla_get_member_profile',{p_user_id:id});return avatars[r.data?.avatar_key]||'⚔️'}catch{return '⚔️'}};
+   const cards=await Promise.all(ids.map(async id=>[id,await avatarFor(id)]));const av=new Map(cards);
+   const card=(id,name,sub,actions='')=>`<article class="social-friend-card"><div class="social-friend-avatar">${av.get(id)||'⚔️'}</div><div class="social-friend-info"><strong><button class="community-profile-link" data-profile-view="${escHtml(id)}">${escHtml(name)}</button></strong><small>${escHtml(sub)}</small></div><div class="social-friend-actions">${actions}</div></article>`;
+   const friends=(fr.data||[]).map(x=>{const id=x.requester_id===uid?x.addressee_id:x.requester_id,q=byId(id);return q?card(id,q.display_name,`${q.rank_title} · ${q.xp} XP · ${q.sessions} тренировок`,`<button class="btn" data-friend-remove="${x.id}">Удалить</button>`):''}).join('');
+   const incoming=(inc.data||[]).map(x=>{const q=byId(x.requester_id);return q?card(x.requester_id,q.display_name,`${q.rank_title} · ${q.xp} XP`,`<button class="btn primary" data-friend-accept="${x.id}">Принять</button><button class="btn" data-friend-decline="${x.id}">Отклонить</button>`):''}).join('');
+   const outgoing=(out.data||[]).map(x=>{const q=byId(x.addressee_id);return q?card(x.addressee_id,q.display_name,'Ожидает ответа',`<button class="btn" data-friend-cancel="${x.id}">Отменить</button>`):''}).join('');
+   subContent.innerHTML=`<div class="social-section"><div class="eyebrow">ТВОИ ДРУЗЬЯ · ${(fr.data||[]).length}</div>${friends||'<p class="muted">Пока нет друзей. Найди игроков в сообществе.</p>'}</div><div class="social-section"><div class="eyebrow">ВХОДЯЩИЕ ЗАЯВКИ · ${(inc.data||[]).length}</div>${incoming||'<p class="muted">Новых заявок нет.</p>'}</div><div class="social-section"><div class="eyebrow">ОТПРАВЛЕННЫЕ ЗАЯВКИ · ${(out.data||[]).length}</div>${outgoing||'<p class="muted">Нет ожидающих заявок.</p>'}</div>`;
+  }catch(err){subContent.innerHTML=`<p class="muted">Не удалось загрузить друзей: ${escHtml(err.message)}</p>`;}
+ };
+ window.valhallaShowRanking=async()=>{
+  if(!currentUser)return toast('Войди в аккаунт.');openSub('HALL OF FAME','Рейтинг воинов','<p class="muted">Загружаем рейтинг…</p>');
+  try{const {data,error}=await db().from('valhalla_profiles').select('id,display_name,rank_title,xp,sessions,best_lift').order('xp',{ascending:false}).order('sessions',{ascending:false}).limit(100);if(error)throw error;const list=data||[];const top=list.slice(0,3),rest=list.slice(3);const medal=['🥇','🥈','🥉'];const podium=top.map((q,i)=>`<button class="podium-place place-${i+1}" data-profile-view="${escHtml(q.id)}"><span class="podium-medal">${medal[i]}</span><span class="podium-name">${escHtml(q.display_name)}</span><span class="podium-xp">${q.xp||0} XP</span><span class="podium-rank">${escHtml(q.rank_title||'Начинающий')}</span><span class="podium-block">${i+1}</span></button>`).join('');const rows=rest.map((q,i)=>`<article class="ranking-row"><span class="ranking-number">${i+4}</span><span class="ranking-player"><button class="community-profile-link" data-profile-view="${escHtml(q.id)}">${escHtml(q.display_name)}</button><small>${escHtml(q.rank_title||'Начинающий')} · ${q.sessions||0} тренировок</small></span><strong>${q.xp||0} XP</strong></article>`).join('');subContent.innerHTML=`<p class="muted">Порядок определяется по XP. При равном количестве XP выше игрок с большим числом тренировок.</p><div class="podium">${podium||'<p class="muted">Пока нет участников рейтинга.</p>'}</div><div class="ranking-list"><div class="eyebrow">ОСТАЛЬНЫЕ ВОИНЫ</div>${rows||'<p class="muted">Пока нет других участников.</p>'}</div>`;
+  }catch(err){subContent.innerHTML=`<p class="muted">Не удалось загрузить рейтинг: ${escHtml(err.message)}</p>`;}
+ };
+ document.getElementById('communityMyProfileBtn')?.addEventListener('click',()=>openProfile(currentUser?.id));
+ document.getElementById('communityFriendsBtn')?.addEventListener('click',()=>window.valhallaShowFriends());
+ document.getElementById('communityFriendsOpenBtn')?.addEventListener('click',()=>window.valhallaShowFriends());
+ document.getElementById('communityRankingBtn')?.addEventListener('click',()=>window.valhallaShowRanking());
 })();
-
 </script>
 
 
 <style id="valhalla-profile-link-style">.community-profile-link{border:0;background:none;padding:0;color:#ead9b5;font:inherit;font-weight:700;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(228,193,127,.45);text-underline-offset:3px}.community-profile-link:hover{color:#e4c17f}</style>
+
+<style id="valhalla-social-pages-style">
+.community-shortcuts{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.community-shortcuts .btn{min-width:120px}
+.member-profile-page{position:fixed;inset:0;z-index:10000;overflow-y:auto;background:radial-gradient(ellipse at 85% 0%,rgba(196,154,84,.13),transparent 42%),#071015;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));}
+.member-profile-shell{max-width:760px;margin:0 auto;min-height:100%;padding:18px;border:1px solid rgba(204,174,119,.38);border-radius:16px;background:linear-gradient(145deg,rgba(30,43,43,.97),rgba(12,20,23,.98));box-shadow:0 20px 70px #0008}
+.member-page-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.member-profile-shell>h2{font:700 clamp(30px,7vw,42px) Georgia,serif;color:#ead9b5;margin:0 0 20px}
+.profile-identity{display:flex;align-items:center;gap:18px;padding:18px 0;border-bottom:1px solid #5d5847}.profile-avatar{width:82px;height:82px;display:grid;place-items:center;border-radius:18px;border:1px solid #a78a55;background:linear-gradient(145deg,#263638,#101719);font-size:46px;flex-shrink:0}.profile-identity h3{font:700 26px Georgia,serif;color:#ead9b5;margin:0 0 6px}.profile-identity p{margin:0}
+.profile-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0 24px}.profile-metrics div{padding:13px 8px;text-align:center;border:1px solid #46504d;border-radius:10px;background:#ffffff08;display:grid;gap:4px}.profile-metrics strong{font:700 24px Georgia,serif;color:#e4c17f}.profile-metrics span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#aeb8b4}.profile-detail{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid #394448}.profile-detail span{color:#aeb8b4}.profile-detail strong{text-align:right;color:#ead9b5}.profile-edit-form{display:grid;gap:14px;margin-top:22px}.profile-edit-form h3{font:700 23px Georgia,serif;color:#ead9b5;margin:4px 0}.visibility-label{display:block;margin-top:6px}.profile-avatar-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.profile-avatar-picker label{display:grid;place-items:center;padding:9px;border:1px solid #526174;border-radius:10px;background:#ffffff08}.profile-avatar-picker input{margin:0 0 6px}.profile-avatar-picker span{font-size:26px}.social-section{margin:22px 0}.social-section>.eyebrow{margin-bottom:12px}.social-friend-card{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #46504d;border-radius:12px;background:#ffffff08;margin:9px 0}.social-friend-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:#263638;border:1px solid #80643d;font-size:26px;flex-shrink:0}.social-friend-info{min-width:0;flex:1;display:grid;gap:5px}.social-friend-info small{color:#aeb8b4}.social-friend-actions{display:flex;gap:6px;flex-wrap:wrap}.social-friend-actions .btn{padding:7px 10px;font-size:12px;min-height:34px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:9px;margin:28px 0 32px;min-height:260px}.podium-place{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;flex:1;min-width:0;max-width:190px;padding:10px 5px 0;border:1px solid #8b744e;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,#263638,#11191b);color:#ead9b5;cursor:pointer}.podium-place.place-1{order:2;min-height:248px;border-color:#d4b36f;box-shadow:0 0 28px #d4b36f24}.podium-place.place-2{order:1;min-height:202px}.podium-place.place-3{order:3;min-height:178px}.podium-medal{font-size:30px}.podium-name{font-weight:700;text-align:center;overflow-wrap:anywhere;font-size:14px}.podium-xp{font:700 17px Georgia,serif;color:#e4c17f}.podium-rank{font-size:11px;color:#aeb8b4;text-align:center}.podium-block{display:grid;place-items:center;width:100%;height:42px;margin-top:5px;background:#80643d;color:#fff1d2;font:700 23px Georgia,serif}.ranking-list{display:grid;gap:9px}.ranking-row{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid #394448;border-radius:10px;background:#ffffff08}.ranking-number{font:700 22px Georgia,serif;color:#e4c17f;width:32px;text-align:center}.ranking-player{display:grid;gap:4px;flex:1;min-width:0}.ranking-player small{color:#aeb8b4}.ranking-row>strong{color:#e4c17f;white-space:nowrap}
+@media(max-width:480px){.member-profile-shell{padding:14px}.social-friend-card{align-items:flex-start;flex-wrap:wrap}.social-friend-actions{width:100%;padding-left:60px}.podium{gap:5px}.podium-place{padding-left:3px;padding-right:3px}.podium-name{font-size:12px}.podium-xp{font-size:14px}.community-shortcuts .btn{flex:1}}
+</style>
+
 </body></html>
