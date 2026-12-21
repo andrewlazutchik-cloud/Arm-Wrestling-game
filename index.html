@@ -331,6 +331,53 @@ button.btn,.nav button{display:inline-flex;align-items:center;justify-content:ce
 @media(min-width:721px){.home-bottom-nav{display:none}}
 </style>
 
+<style id="valhalla-auth-and-profile-layout-fix-2026">
+/* Signed-out state: show only the branded sign-in / registration screen. */
+body:not(.is-logged-in) .wrap,
+body:not(.is-logged-in) .home-bottom-nav,
+body:not(.is-logged-in) .footer,
+body:not(.is-logged-in) .toast,
+body:not(.is-logged-in) .menu-shade,
+body:not(.is-logged-in) .sidebar,
+body:not(.is-logged-in) #memberProfileModal,
+body:not(.is-logged-in) #communitySubpage {
+  display:none !important;
+}
+body:not(.is-logged-in) .welcome-screen {
+  display:flex !important;
+  min-height:100svh;
+  align-items:center;
+  justify-content:center;
+  padding:20px 14px calc(20px + env(safe-area-inset-bottom));
+}
+body:not(.is-logged-in) .welcome-tagline,
+body:not(.is-logged-in) .welcome-footer {
+  display:none !important;
+}
+body:not(.is-logged-in) .welcome-panel {
+  width:min(100%,560px);
+  margin:auto;
+}
+body:not(.is-logged-in) .welcome-content {
+  padding:30px 22px 26px;
+}
+body:not(.is-logged-in) #welcomeAuth .auth-card {
+  margin:22px 0 0;
+}
+/* Keep the athlete dossier immediately below the header on mobile. */
+#profile.page.active {
+  margin-top:0 !important;
+  padding-top:0 !important;
+}
+#profile.page.active > .grid {
+  margin-top:0 !important;
+  padding-top:0 !important;
+}
+#profile.page.active .athlete-profile-main {
+  margin-top:0 !important;
+}
+</style>
+
 </head>
 <body>
 <section class="welcome-screen" id="welcomeScreen" aria-label="Вход в VALHALLA">
@@ -498,7 +545,7 @@ const RANKS=[
 {id:'KONUNGR',title:'Конунг',desc:'Сила, техника и последовательность стали системой.',xp:1500,sessions:50,tech:15,recovery:20,weight:0,kind:0,trial:'50 тренировок, 15 технических сессий и 20 отметок восстановления.'},
 {id:'EINHERJAR',title:'Воин Вальхаллы',desc:'Высшая ступень этой летописи. Продолжай совершенствовать мастерство.',xp:2600,sessions:80,tech:25,recovery:35,weight:0,kind:0,trial:'80 тренировок, 25 технических сессий и 35 отметок восстановления.'}
 ];
-function sessionXP(x){return x.completed?10+(x.kind==='Техника'?1:0)+(Number(x.technique)===3?1:0)+(Number(x.recovery)>=2?1:0)+(Number(x.sets)>=3?1:0):0}let state=load();if((state.version||0)<3){state.entries=state.entries.map(x=>({...x,xp:sessionXP(x)}));state.version=3}state.entries=state.entries.map(x=>({...x,exercises:Array.isArray(x.exercises)?x.exercises:undefined}));state.profile=state.profile||{};state.measurements=Array.isArray(state.measurements)?state.measurements:[];state.records=Array.isArray(state.records)?state.records:[];state.recovery=Array.isArray(state.recovery)?state.recovery:[];state.schedule=Array.isArray(state.schedule)?state.schedule:[];state.achievements=Array.isArray(state.achievements)?state.achievements:[];save();function fresh(){return{version:7,entries:[],profile:{},measurements:[],records:[],recovery:[],schedule:[],achievements:[],created:new Date().toISOString()}}function storageKey(){return currentUser?KEY+'_user_'+currentUser.id:KEY}function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.entries))return x;if(x&&Array.isArray(x.sessions))return{version:2,entries:x.sessions.map(s=>({...s,completed:s.completed!==false}))};}catch(e){}return fresh()}function save(){state.version=7;state.profile=state.profile||{};state.measurements=state.measurements||[];state.records=state.records||[];state.recovery=state.recovery||[];state.schedule=state.schedule||[];state.achievements=state.achievements||[];const ownerId=currentUser?.id||null;const snapshot=JSON.parse(JSON.stringify(state));try{localStorage.setItem(storageKey(),JSON.stringify(snapshot))}catch(e){}if(ownerId&&supabaseClient){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(async()=>{if(!currentUser||currentUser.id!==ownerId)return;const {error}=await supabaseClient.from('valhalla_data').upsert({user_id:ownerId,data:snapshot,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)authMessage('Ошибка облачного сохранения: '+error.message);else if(currentUser?.id===ownerId)setCloudStatus('CLOUD','Облако синхронизировано');},700)}}function el(id){return document.getElementById(id)}function authMessage(s){let n=el('authMessage');if(n)n.textContent=s}function setCloudStatus(tag,status){el('cloudBadge').textContent=tag;el('authHint').textContent=status}function toast(s){let t=el('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.querySelectorAll('.home-bottom-nav button').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')===`showPage('${id}')`));document.body.classList.remove('menu-open');window.scrollTo({top:0,behavior:'smooth'});if(id==='profile')renderProfile();if(id==='history'){renderHistory();renderAnalytics()}if(id==='achievements')renderAchievements();if(id==='academy')renderAcademy();if(id==='training')renderSchedule()}document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));el('menuToggle').addEventListener('click',()=>document.body.classList.add('menu-open'));el('menuClose').addEventListener('click',()=>document.body.classList.remove('menu-open'));el('menuShade').addEventListener('click',()=>document.body.classList.remove('menu-open'));/* account button handled by compact account popover enhancement below */
+function sessionXP(x){return x.completed?10+(x.kind==='Техника'?1:0)+(Number(x.technique)===3?1:0)+(Number(x.recovery)>=2?1:0)+(Number(x.sets)>=3?1:0):0}let state=load();if((state.version||0)<3){state.entries=state.entries.map(x=>({...x,xp:sessionXP(x)}));state.version=3}state.entries=state.entries.map(x=>({...x,exercises:Array.isArray(x.exercises)?x.exercises:undefined}));state.profile=state.profile||{};state.measurements=Array.isArray(state.measurements)?state.measurements:[];state.records=Array.isArray(state.records)?state.records:[];state.recovery=Array.isArray(state.recovery)?state.recovery:[];state.schedule=Array.isArray(state.schedule)?state.schedule:[];state.achievements=Array.isArray(state.achievements)?state.achievements:[];save();function fresh(){return{version:7,entries:[],profile:{},measurements:[],records:[],recovery:[],schedule:[],achievements:[],created:new Date().toISOString()}}function storageKey(){return currentUser?KEY+'_user_'+currentUser.id:KEY}function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.entries))return x;if(x&&Array.isArray(x.sessions))return{version:2,entries:x.sessions.map(s=>({...s,completed:s.completed!==false}))};}catch(e){}return fresh()}function save(){state.version=7;state.profile=state.profile||{};state.measurements=state.measurements||[];state.records=state.records||[];state.recovery=state.recovery||[];state.schedule=state.schedule||[];state.achievements=state.achievements||[];const ownerId=currentUser?.id||null;const snapshot=JSON.parse(JSON.stringify(state));try{localStorage.setItem(storageKey(),JSON.stringify(snapshot))}catch(e){}if(ownerId&&supabaseClient){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(async()=>{if(!currentUser||currentUser.id!==ownerId)return;const {error}=await supabaseClient.from('valhalla_data').upsert({user_id:ownerId,data:snapshot,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)authMessage('Ошибка облачного сохранения: '+error.message);else if(currentUser?.id===ownerId)setCloudStatus('CLOUD','Облако синхронизировано');},700)}}function el(id){return document.getElementById(id)}function authMessage(s){let n=el('authMessage');if(n)n.textContent=s}function setCloudStatus(tag,status){el('cloudBadge').textContent=tag;el('authHint').textContent=status}function toast(s){let t=el('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.querySelectorAll('.home-bottom-nav button').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')===`showPage('${id}')`));document.body.classList.remove('menu-open');window.scrollTo({top:0,behavior:'auto'});if(id==='profile')renderProfile();if(id==='history'){renderHistory();renderAnalytics()}if(id==='achievements')renderAchievements();if(id==='academy')renderAcademy();if(id==='training')renderSchedule()}document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));el('menuToggle').addEventListener('click',()=>document.body.classList.add('menu-open'));el('menuClose').addEventListener('click',()=>document.body.classList.remove('menu-open'));el('menuShade').addEventListener('click',()=>document.body.classList.remove('menu-open'));/* account button handled by compact account popover enhancement below */
 // Edge swipe opens the drawer; reverse swipe closes it. Ignore gestures that begin away from the screen edge.
 let edgeStart=null;document.addEventListener('touchstart',e=>{if(e.touches.length===1)edgeStart={x:e.touches[0].clientX,y:e.touches[0].clientY,open:document.body.classList.contains('menu-open')}},{passive:true});document.addEventListener('touchend',e=>{if(!edgeStart||!e.changedTouches.length)return;let t=e.changedTouches[0],dx=t.clientX-edgeStart.x,dy=Math.abs(t.clientY-edgeStart.y);if(dy<70){if(!edgeStart.open&&edgeStart.x<24&&dx>70)document.body.classList.add('menu-open');else if(edgeStart.open&&dx< -70)document.body.classList.remove('menu-open')}edgeStart=null},{passive:true});
 function completed(){return state.entries.filter(x=>x.completed)}function metrics(){let a=completed();return{sessions:a.length,xp:a.reduce((n,x)=>n+(x.xp||0),0),tech:a.filter(x=>x.kind==='Техника'||Number(x.technique)>=2).length,recovery:a.filter(x=>Number(x.recovery)>=2).length,best:a.reduce((m,x)=>Math.max(m,Number(x.weight)||0),0),recent:a.filter(x=>(Date.now()-new Date(x.date+'T12:00:00').getTime())<=30*864e5).length,volume:a.reduce((n,x)=>n+(Array.isArray(x.exercises)?x.exercises.reduce((sum,ex)=>sum+(ex.sets||[]).reduce((v,z)=>v+(Number(z.weight)||0)*(Number(z.reps)||0),0),0):(Number(x.weight)||0)*(Number(x.sets)||0)*(Number(x.reps)||0)),0)}}
