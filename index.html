@@ -21,7 +21,7 @@
 
 /* VALHALLA side navigation */
 .brand-side{display:flex;align-items:center;gap:14px}.menu-toggle,.menu-close{display:grid;place-items:center;width:44px;height:44px;border:1px solid #80643d;border-radius:4px;background:linear-gradient(145deg,#30271b,#141a1d);color:#e4c17f;font-size:22px;box-shadow:0 0 14px rgba(196,154,84,.12)}
-.nav{display:none!important}.menu-shade{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:30;opacity:0;visibility:hidden;transition:.25s}.sidebar{position:fixed;z-index:31;left:0;top:0;bottom:0;width:min(310px,84vw);padding:22px 16px;background:linear-gradient(180deg,#1b2427,#0d1214 78%);border-right:1px solid #80643d;box-shadow:18px 0 45px rgba(0,0,0,.45);transform:translateX(-105%);transition:transform .28s ease;display:flex;flex-direction:column}.menu-open .sidebar{transform:translateX(0)}.menu-open .menu-shade{opacity:1;visibility:visible}.side-head{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 3px 20px;border-bottom:1px solid var(--line)}.side-title{font:700 27px Georgia,serif;letter-spacing:.12em;color:#ead9b5;margin-top:5px}.side-sub{font-size:11px;letter-spacing:.2em}.menu-close{width:34px;height:34px;font-size:24px;border-color:var(--line);color:var(--muted);background:#111719}.side-caption{font-size:10px;letter-spacing:.2em;color:var(--gold);padding:22px 8px 9px}.side-nav{display:grid;gap:8px}.side-nav button{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:13px 12px;white-space:normal;border:1px solid #344044;border-radius:4px;background:linear-gradient(145deg,#222d30,#111719);color:#e7e0d0;font-weight:650;letter-spacing:.025em;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 10px rgba(0,0,0,.25)}.side-nav button span{width:22px;text-align:center;color:#c49a54;font:20px Georgia,serif}.side-nav button.active{border-color:#d0a65e;background:linear-gradient(145deg,#514027,#241e15);color:#ffe0a3;box-shadow:0 0 16px rgba(196,154,84,.2),inset 0 1px 0 rgba(255,231,183,.18)}.side-foot{margin-top:auto;padding:18px 6px 5px;color:#687477;font-size:9px;letter-spacing:.15em;text-align:center}.top{padding-top:8px}.exercise-card{border:1px solid var(--line);background:#101719;padding:13px;margin:12px 0}.exercise-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.set-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr auto;gap:7px;align-items:end;margin:8px 0;padding:9px;background:#0b1012;border:1px solid #293438}.set-row label{display:block;font-size:10px;color:var(--muted);margin-bottom:3px}.set-row input,.set-row select{padding:8px;min-width:0}.set-list{display:grid;gap:5px}.exercise-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.measure-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.record-meta{color:var(--muted);font-size:12px}
+.nav{display:none!important}.menu-shade{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:30;opacity:0;visibility:hidden;transition:.25s}.sidebar{position:fixed;z-index:31;left:0;top:0;bottom:0;width:min(310px,84vw);height:100vh;height:100dvh;max-height:100dvh;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;scrollbar-width:thin;padding:22px 16px calc(120px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#1b2427,#0d1214 78%);border-right:1px solid #80643d;box-shadow:18px 0 45px rgba(0,0,0,.45);transform:translateX(-105%);transition:transform .28s ease;display:block;isolation:isolate}.menu-open .sidebar{transform:translateX(0)}.menu-open .menu-shade{opacity:1;visibility:visible}.side-head{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 3px 20px;border-bottom:1px solid var(--line)}.side-title{font:700 27px Georgia,serif;letter-spacing:.12em;color:#ead9b5;margin-top:5px}.side-sub{font-size:11px;letter-spacing:.2em}.menu-close{width:34px;height:34px;font-size:24px;border-color:var(--line);color:var(--muted);background:#111719}.side-caption{font-size:10px;letter-spacing:.2em;color:var(--gold);padding:22px 8px 9px}.side-nav{display:grid;gap:8px;min-height:max-content}.side-nav button{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:13px 12px;white-space:normal;border:1px solid #344044;border-radius:4px;background:linear-gradient(145deg,#222d30,#111719);color:#e7e0d0;font-weight:650;letter-spacing:.025em;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 10px rgba(0,0,0,.25)}.side-nav button span{width:22px;text-align:center;color:#c49a54;font:20px Georgia,serif}.side-nav button.active{border-color:#d0a65e;background:linear-gradient(145deg,#514027,#241e15);color:#ffe0a3;box-shadow:0 0 16px rgba(196,154,84,.2),inset 0 1px 0 rgba(255,231,183,.18)}.side-foot{margin-top:18px;padding:18px 6px 5px;color:#687477;font-size:9px;letter-spacing:.15em;text-align:center}.top{padding-top:8px}.exercise-card{border:1px solid var(--line);background:#101719;padding:13px;margin:12px 0}.exercise-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.set-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr auto;gap:7px;align-items:end;margin:8px 0;padding:9px;background:#0b1012;border:1px solid #293438}.set-row label{display:block;font-size:10px;color:var(--muted);margin-bottom:3px}.set-row input,.set-row select{padding:8px;min-width:0}.set-list{display:grid;gap:5px}.exercise-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.measure-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.record-meta{color:var(--muted);font-size:12px}
 
 
 /* Practical workout flow */
@@ -204,6 +204,81 @@ input,select,textarea{font-size:16px;}
   }
 }
 </style>
+
+<style id="valhalla-sidebar-compact-249">
+/* 2.4.9: compact mobile drawer so all navigation entries remain visible above browser chrome */
+@media (max-width: 620px) {
+  #sidebar {
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    touch-action: pan-y !important;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+  }
+  #sidebar .side-head {
+    padding: 0 2px 9px !important;
+    align-items: center !important;
+  }
+  #sidebar .side-title {
+    font-size: 22px !important;
+    line-height: 1.05 !important;
+    margin-top: 2px !important;
+    letter-spacing: .10em !important;
+  }
+  #sidebar .eyebrow {
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    letter-spacing: .16em !important;
+  }
+  #sidebar .side-sub {
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    margin-top: 3px !important;
+  }
+  #sidebar .menu-close {
+    flex: 0 0 32px !important;
+    width: 32px !important;
+    height: 32px !important;
+  }
+  #sidebar .side-caption {
+    padding: 10px 7px 6px !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+  }
+  #sidebar .side-nav {
+    display: grid !important;
+    gap: 5px !important;
+    min-height: 0 !important;
+  }
+  #sidebar .side-nav button {
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 8px 10px !important;
+    gap: 10px !important;
+    font-size: 13px !important;
+    line-height: 1.15 !important;
+    border-radius: 10px !important;
+  }
+  #sidebar .side-nav button span {
+    flex: 0 0 20px !important;
+    width: 20px !important;
+    font-size: 18px !important;
+    line-height: 1 !important;
+  }
+  #sidebar .side-foot {
+    margin-top: 9px !important;
+    padding: 8px 5px 2px !important;
+    font-size: 8px !important;
+    line-height: 1.2 !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <section class="welcome-screen" id="welcomeScreen" aria-label="Вход в VALHALLA">
