@@ -306,6 +306,30 @@ button.btn,.nav button{display:inline-flex;align-items:center;justify-content:ce
   border-radius: 13px;
 }
 </style>
+
+<style id="valhalla-mobile-polish-2026">
+/* Player identity: long handles stay inside the illustrated card. */
+.athlete-identity-copy{min-width:0;max-width:100%;}
+.athlete-identity-copy h3{font-size:clamp(20px,5.8vw,34px)!important;line-height:1.12;overflow-wrap:anywhere;word-break:break-word;max-width:100%;}
+.athlete-identity-rank{display:inline-flex;max-width:100%;}
+/* Compact social count; keep the same premium dark-metal language. */
+.dossier-social-stat{min-height:46px;padding:9px 12px;border:1px solid rgba(190,164,111,.22);border-radius:10px;background:linear-gradient(120deg,rgba(196,163,99,.08),rgba(255,255,255,.015));}
+.dossier-social-stat strong{font-size:25px!important;line-height:1;}
+.dossier-social-stat span{font-size:13px;letter-spacing:.02em;}
+@media(max-width:720px){
+ .home-dashboard{padding-bottom:112px!important;}
+ .home-bottom-nav{position:fixed;z-index:90;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px 5px 7px;border:1px solid rgba(205,177,119,.38);border-radius:19px;background:linear-gradient(145deg,rgba(27,39,39,.97),rgba(9,15,17,.98));box-shadow:0 12px 35px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.06);backdrop-filter:blur(20px);}
+ .home-bottom-nav button{position:relative;display:flex;min-width:0;min-height:57px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 1px;border:0;border-radius:12px;background:transparent;color:#89968f;font-size:10px;white-space:nowrap;transition:background .2s ease,color .2s ease;}
+ .home-bottom-nav button .nav-icon{display:grid;place-items:center;width:31px;height:29px;border:1px solid transparent;border-radius:9px;color:currentColor;}
+ .home-bottom-nav button .nav-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;}
+ .home-bottom-nav button small{display:block;max-width:100%;font-size:9px;line-height:1.1;letter-spacing:.015em;overflow:hidden;text-overflow:ellipsis;}
+ .home-bottom-nav button.active{color:#e5c783;background:linear-gradient(180deg,rgba(197,161,94,.17),rgba(197,161,94,.045));}
+ .home-bottom-nav button.active .nav-icon{border-color:rgba(213,184,121,.35);background:radial-gradient(circle at 50% 35%,rgba(219,188,125,.18),transparent 72%);filter:drop-shadow(0 0 7px rgba(210,177,111,.2));}
+ .home-bottom-nav button.active:before{content:"";position:absolute;top:0;left:28%;right:28%;height:2px;border-radius:3px;background:linear-gradient(90deg,transparent,#d8b875,transparent);}
+}
+@media(min-width:721px){.home-bottom-nav{display:none}}
+</style>
+
 </head>
 <body>
 <section class="welcome-screen" id="welcomeScreen" aria-label="Вход в VALHALLA">
@@ -367,12 +391,12 @@ button.btn,.nav button{display:inline-flex;align-items:center;justify-content:ce
     <button type="button" onclick="showPage('achievements')"><span>✦</span><strong>Достижения</strong><small>Награды и рекорды</small><b>↗</b></button>
   </div>
   <nav class="home-bottom-nav" aria-label="Быстрая навигация">
-    <button class="active" type="button" onclick="showPage('home')"><span>⌂</span>Главная</button>
-    <button type="button" onclick="showPage('training')"><span>↗</span>Тренировки</button>
-    <button type="button" onclick="showPage('development')"><span>◈</span>Прогресс</button>
-    <button type="button" onclick="showPage('community')"><span>♧</span>Сообщество</button>
-    <button type="button" onclick="showPage('profile')"><span>◎</span>Профиль</button>
-  </nav>
+     <button class="active" type="button" onclick="showPage('home')" aria-label="Главная"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7v9.2a1.3 1.3 0 0 1-1.3 1.3h-4.6v-6.2h-5.2V21H4.8a1.3 1.3 0 0 1-1.3-1.3z"/></svg></span><small>Главная</small></button>
+     <button type="button" onclick="showPage('training')" aria-label="Тренировки"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8v8M2.8 10v4M19 8v8m2.2-6v4M5 12h14M8 5l8 14"/></svg></span><small>Тренировки</small></button>
+     <button type="button" onclick="showPage('development')" aria-label="Прогресс"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5 9 13l3.3 2.8L20 7.5M14.5 7.5H20v5.5"/><path d="M4 21h16"/></svg></span><small>Прогресс</small></button>
+     <button type="button" onclick="showPage('community')" aria-label="Сообщество"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3.5 19c.4-3.2 2.3-5 5.5-5s5.1 1.8 5.5 5M14 14.5c3.7-.7 6 1 6.5 4.5"/></svg></span><small>Сообщество</small></button>
+     <button type="button" onclick="showPage('profile')" aria-label="Профиль"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.6-4.1 3.1-6.2 7.5-6.2s6.9 2.1 7.5 6.2"/></svg></span><small>Профиль</small></button>
+   </nav>
 </section>
 <section id="development" class="page">
  <div class="development-hero card">
@@ -715,7 +739,7 @@ window.VALHALLA_CORE={getState:()=>state,save:()=>save(),getUser:()=>currentUser
    let html=`<section class="dossier-cover"><div class="profile-identity athlete-identity-card"><div class="athlete-identity-copy"><h3>${escHtml(displayName)}</h3><div class="athlete-identity-rank">${escHtml(displayRank)}</div></div></div></section>`;
    if(!self&&!data.is_friend)html+=`<div class="actions dossier-actions"><button class="btn primary" data-friend-add="${escHtml(id)}">Добавить в друзья</button></div>`;
    if(data.bio||data.city||data.club||data.dominant_hand||data.height_cm||data.weight_kg||data.training_years){html+='<section class="dossier-section"><h3>Информация об атлете</h3>';if(data.bio)html+=`<p class="dossier-bio">${escHtml(data.bio)}</p>`;for(const [k,label] of fields.slice(1)){if(data[k]!=null&&data[k]!=='')html+=`<div class="profile-detail"><span>${label}</span><strong>${escHtml(data[k])}${k==='height_cm'?' см':k==='weight_kg'?' кг':k==='training_years'?' лет':''}</strong></div>`;}html+='</section>';}
-   else if(!self)html+='<section class="dossier-section"><h3>Информация об атлете</h3><p class="muted">Спортсмен пока не открыл личные сведения.</p></section>';
+   else if(!self){/* Пустой раздел личных сведений не показываем. */}
    html+=`<section class="dossier-section"><h3>Друзья</h3><div class="dossier-social-stat"><strong>${friendCount}</strong><span>друзей в VALHALLA</span></div></section>`;
    if(self)html+='<form id="memberProfileForm" class="profile-edit-form"><h3>Редактировать профиль</h3>';
    for(const [key,label,type] of fields){const v=data[key];if(!self&&v==null)continue;if(self){const value=v??'';const input=type==='textarea'?`<textarea id="mp_${key}" maxlength="240">${escHtml(value)}</textarea>`:type==='hand'?`<select id="mp_${key}"><option value="">Не указано</option>${['Правая','Левая','Обе'].map(x=>`<option ${value===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input id="mp_${key}" type="${type}" value="${escHtml(value)}" ${type==='number'?'step="0.1"':''}>`;html+=`<div class="field"><label>${label}</label>${input}<label class="visibility-label">Видимость <select id="mp_vis_${key}">${[['public','Все'],['friends','Только друзья'],['private','Только я']].map(([k,t])=>`<option value="${k}" ${(data.visibility?.[key]||'private')===k?'selected':''}>${t}</option>`).join('')}</select></label></div>`;}else html+=`<div class="profile-detail"><span>${label}</span><strong>${escHtml(v)}</strong></div>`;}
