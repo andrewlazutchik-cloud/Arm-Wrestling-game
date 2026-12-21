@@ -378,6 +378,24 @@ body:not(.is-logged-in) #welcomeAuth .auth-card {
 }
 </style>
 
+
+<style id="valhalla-unified-page-layout-2026">
+/* Keep every destination aligned directly beneath the shared header, like the home dashboard. */
+.wrap > main { margin:0 !important; padding-top:0 !important; }
+.wrap > main > .page { margin:0 !important; padding-top:0 !important; }
+.wrap > main > .page.active { display:block; margin-block-start:0 !important; padding-block-start:0 !important; }
+/* The profile and community should use the same compact top rhythm as the home page. */
+#profile.page.active > .grid,
+#community.page.active > .community-hero { margin-top:0 !important; }
+#profile.page.active .athlete-profile-main { margin-top:0 !important; }
+@media (max-width:720px) {
+  .wrap > main { padding-bottom:112px !important; }
+  .wrap > main > .page.active { scroll-margin-top:0 !important; }
+  #community.page.active .community-hero { padding:20px 18px !important; border-radius:18px !important; }
+  #profile.page.active .athlete-profile-main { border-radius:18px !important; }
+}
+</style>
+
 </head>
 <body>
 <section class="welcome-screen" id="welcomeScreen" aria-label="Вход в VALHALLA">
