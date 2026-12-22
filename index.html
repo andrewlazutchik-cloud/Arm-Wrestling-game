@@ -1040,4 +1040,16 @@ window.VALHALLA_CORE={getState:()=>state,save:()=>save(),getUser:()=>currentUser
 .profile-viewer .athlete-identity-card,.member-profile-page .athlete-identity-card{width:100%;box-sizing:border-box;}
 @media(max-width:480px){.athlete-profile-main{padding:20px!important}.member-profile-page .member-profile-shell{padding:22px 18px!important}.member-profile-page .dossier-section{margin-top:18px!important}}
 </style>
+
+<style id="valhalla-mobile-page-offset-final">
+/* Final mobile alignment: lift the profile and community sections to the shared header rhythm.
+   The measured visual gap is about 130 CSS px on the target iPhone viewport. */
+@media (max-width: 720px) {
+  #profile.page.active,
+  #community.page.active {
+    margin-top: -130px !important;
+  }
+}
+</style>
+
 </body></html>
