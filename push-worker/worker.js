@@ -125,6 +125,31 @@ export default {
         if (!deleted.ok) return json({ error: 'Could not remove subscription' }, 502, headers);
         return json({ ok: true }, 200, headers);
       }
+      if (request.method === 'POST' && url.pathname === '/test') {
+        const user = await supabaseUser(request, env);
+        if (!user?.id) return json({ error: 'Unauthorized' }, 401, headers);
+        const q = `push_subscriptions?user_id=eq.${encodeURIComponent(user.id)}&select=id,endpoint,p256dh,auth`;
+        const result = await db(q, env);
+        if (!result.ok) return json({ error: 'Could not load subscriptions' }, 502, headers);
+        const rows = await result.json();
+        const payload = {
+          title: 'VALHALLA · Тест уведомлений',
+          body: 'Отлично! Push-уведомления VALHALLA доставляются на это устройство.',
+          url: '/?push=test',
+          tag: 'valhalla-test',
+          category: 'test'
+        };
+        const outcomes = await Promise.all(rows.map(async row => {
+          try {
+            const status = await sendOne({ endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } }, payload, env);
+            if (status === 404 || status === 410) {
+              await db(`push_subscriptions?id=eq.${encodeURIComponent(row.id)}`, env, { method: 'DELETE' });
+            }
+            return { status };
+          } catch (e) { return { error: String(e) }; }
+        }));
+        return json({ ok: true, attempted: rows.length, outcomes }, 200, headers);
+      }
       if (request.method === 'POST' && url.pathname === '/send') {
         if (!env.INTERNAL_API_KEY || request.headers.get('x-internal-key') !== env.INTERNAL_API_KEY) return json({ error: 'Unauthorized' }, 401, headers);
         const data = await request.json();
