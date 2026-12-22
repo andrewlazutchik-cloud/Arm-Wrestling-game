@@ -21,8 +21,8 @@ self.addEventListener('push', event => {
 
   const options = {
     body: data.body || 'Новое событие в VALHALLA',
-    icon: '/icons/valhalla-icon.svg',
-    badge: '/icons/valhalla-icon.svg',
+    icon: '/icon-192.png',
+    badge: '/icon-32.png',
     tag: data.tag || 'valhalla',
     data: { url: data.url || '/' },
     renotify: false
