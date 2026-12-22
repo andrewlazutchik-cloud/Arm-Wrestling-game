@@ -396,6 +396,44 @@ body:not(.is-logged-in) #welcomeAuth .auth-card {
 }
 </style>
 
+
+<style id="valhalla-home-style-rollout-2026-12-22">
+/* Match the top rhythm and visual language of the home dashboard on profile and community. */
+@media (max-width: 720px) {
+  #profile.page.active,
+  #community.page.active {
+    margin-top: -125px !important;
+    padding-top: 0 !important;
+  }
+  #profile.page.active > .grid,
+  #community.page.active > .community-hero {
+    margin-top: 0 !important;
+  }
+}
+/* Reuse the home dashboard's layered dark teal surfaces, warm borders and generous rounding. */
+/* Extend the home card geometry to the remaining sections without replacing their artwork. */
+.page:not(#home) .card {
+  border-radius: 16px !important;
+  border-color: rgba(205,177,119,.30) !important;
+}
+#profile .athlete-profile-main,
+#community .community-hero,
+#community .community-grid > .card {
+  border-radius: 18px !important;
+  border-color: rgba(205,177,119,.34) !important;
+  background: linear-gradient(145deg, rgba(27,39,39,.98), rgba(12,19,21,.98)) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.035);
+}
+#profile .profile-fact,
+#community .community-grid > .card {
+  border-radius: 13px !important;
+}
+#community .community-hero {
+  background: radial-gradient(ellipse at 86% 0%, rgba(197,161,94,.17), transparent 43%), linear-gradient(145deg, #1b2727, #0c1315) !important;
+}
+#profile .athlete-profile-main { padding: clamp(18px, 3vw, 25px) !important; }
+#community .community-hero { padding: clamp(18px, 3vw, 25px) !important; }
+</style>
 </head>
 <body>
 <section class="welcome-screen" id="welcomeScreen" aria-label="Вход в VALHALLA">
