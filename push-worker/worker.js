@@ -88,6 +88,77 @@ async function db(path, env, options = {}) {
   }});
 }
 
+
+async function digestHex(value) {
+  const bytes = await crypto.subtle.digest('SHA-256', enc.encode(value));
+  return [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function deliverNotification(userId, type, category, title, body, dedupeKey, env) {
+  const inserted = await db('valhalla_notifications?on_conflict=dedupe_key', env, {
+    method: 'POST',
+    headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
+    body: JSON.stringify({ user_id: userId, type, title, body, url: '/', dedupe_key: dedupeKey })
+  });
+  if (!inserted.ok) throw new Error('Could not create in-app notification: ' + await inserted.text());
+  const created = await inserted.json().catch(() => []);
+  if (!Array.isArray(created) || !created.length) return { created: false, attempted: 0 };
+  const response = await db(`push_subscriptions?user_id=eq.${encodeURIComponent(userId)}&select=id,endpoint,p256dh,auth,preferences`, env);
+  if (!response.ok) throw new Error('Could not load push subscriptions');
+  const rows = await response.json();
+  const eligible = rows.filter(row => row.preferences?.[category] !== false);
+  const outcomes = await Promise.all(eligible.map(async row => {
+    try {
+      const status = await sendOne({ endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } }, {
+        title, body, url: '/', tag: `valhalla-${dedupeKey.slice(0, 32)}`, category
+      }, env);
+      if (status === 404 || status === 410) await db(`push_subscriptions?id=eq.${encodeURIComponent(row.id)}`, env, { method: 'DELETE' });
+      return { status };
+    } catch (error) { return { error: String(error) }; }
+  }));
+  return { created: true, attempted: eligible.length, outcomes };
+}
+async function handleDatabaseWebhook(payload, env) {
+  const table = payload?.table;
+  const event = String(payload?.type || '').toUpperCase();
+  const row = payload?.record || {};
+  const old = payload?.old_record || {};
+  const tasks = [];
+  if (table === 'valhalla_friendships' && event === 'INSERT' && row.status === 'pending' && row.addressee_id) {
+    const key = await digestHex(`friend-request:${row.id}`);
+    tasks.push(deliverNotification(row.addressee_id, 'friend_request', 'friends', 'Новая заявка в друзья', 'Один из воинов хочет добавить тебя в друзья.', key, env));
+  }
+  if (table === 'valhalla_friendships' && event === 'UPDATE' && old.status !== 'accepted' && row.status === 'accepted' && row.requester_id) {
+    const key = await digestHex(`friend-accepted:${row.id}`);
+    tasks.push(deliverNotification(row.requester_id, 'friend_accepted', 'friends', 'Заявка принята', 'Твою заявку в друзья приняли.', key, env));
+  }
+  if (table === 'valhalla_clan_invites' && event === 'INSERT' && row.status === 'pending' && row.invited_user_id) {
+    const key = await digestHex(`clan-invite:${row.id}`);
+    tasks.push(deliverNotification(row.invited_user_id, 'clan_invite', 'clan', 'Приглашение в клан', 'Тебя пригласили вступить в клан VALHALLA.', key, env));
+  }
+  if (table === 'valhalla_clan_invites' && event === 'UPDATE' && old.status !== 'accepted' && row.status === 'accepted' && row.invited_by) {
+    const key = await digestHex(`clan-invite-accepted:${row.id}`);
+    tasks.push(deliverNotification(row.invited_by, 'clan_invite_accepted', 'clan', 'Приглашение принято', 'Воин принял приглашение в твой клан.', key, env));
+  }
+  if (table === 'valhalla_profiles' && event === 'UPDATE' && row.id && old.rank_title && row.rank_title && old.rank_title !== row.rank_title) {
+    const key = await digestHex(`rank:${row.id}:${old.rank_title}:${row.rank_title}:${row.updated_at || ''}`);
+    tasks.push(deliverNotification(row.id, 'rank_up', 'rank', 'Новое звание: ' + String(row.rank_title).slice(0, 80), 'Твой ранг в VALHALLA повышен.', key, env));
+  }
+  if (table === 'valhalla_data' && event === 'UPDATE' && row.user_id) {
+    const before = Array.isArray(old.data?.achievements) ? old.data.achievements : [];
+    const after = Array.isArray(row.data?.achievements) ? row.data.achievements : [];
+    for (const item of after) {
+      const serialized = JSON.stringify(item);
+      if (before.some(existing => JSON.stringify(existing) === serialized)) continue;
+      const label = String(item?.title || item?.name || item?.label || 'Новое достижение').slice(0, 100);
+      const detail = String(item?.description || item?.metric || item?.category || 'Новое достижение добавлено в твою летопись.').slice(0, 240);
+      const key = await digestHex(`achievement:${row.user_id}:${serialized}`);
+      tasks.push(deliverNotification(row.user_id, 'achievement', 'achievements', 'Новое достижение: ' + label, detail, key, env));
+    }
+  }
+  const results = await Promise.all(tasks);
+  return { ok: true, processed: results.length, results };
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('origin');
@@ -125,30 +196,12 @@ export default {
         if (!deleted.ok) return json({ error: 'Could not remove subscription' }, 502, headers);
         return json({ ok: true }, 200, headers);
       }
-      if (request.method === 'POST' && url.pathname === '/test') {
-        const user = await supabaseUser(request, env);
-        if (!user?.id) return json({ error: 'Unauthorized' }, 401, headers);
-        const q = `push_subscriptions?user_id=eq.${encodeURIComponent(user.id)}&select=id,endpoint,p256dh,auth`;
-        const result = await db(q, env);
-        if (!result.ok) return json({ error: 'Could not load subscriptions' }, 502, headers);
-        const rows = await result.json();
-        const payload = {
-          title: 'VALHALLA · Тест уведомлений',
-          body: 'Отлично! Push-уведомления VALHALLA доставляются на это устройство.',
-          url: '/?push=test',
-          tag: 'valhalla-test',
-          category: 'test'
-        };
-        const outcomes = await Promise.all(rows.map(async row => {
-          try {
-            const status = await sendOne({ endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } }, payload, env);
-            if (status === 404 || status === 410) {
-              await db(`push_subscriptions?id=eq.${encodeURIComponent(row.id)}`, env, { method: 'DELETE' });
-            }
-            return { status };
-          } catch (e) { return { error: String(e) }; }
-        }));
-        return json({ ok: true, attempted: rows.length, outcomes }, 200, headers);
+      if (request.method === 'POST' && url.pathname === '/database-webhook') {
+        if (!env.SUPABASE_WEBHOOK_SECRET || request.headers.get('x-webhook-secret') !== env.SUPABASE_WEBHOOK_SECRET) return json({ error: 'Unauthorized' }, 401, headers);
+        const payload = await request.json();
+        if (!payload || payload.schema !== 'public' || !['valhalla_friendships', 'valhalla_clan_invites', 'valhalla_profiles', 'valhalla_data'].includes(payload.table)) return json({ error: 'Unsupported database event' }, 400, headers);
+        const result = await handleDatabaseWebhook(payload, env);
+        return json(result, 200, headers);
       }
       if (request.method === 'POST' && url.pathname === '/send') {
         if (!env.INTERNAL_API_KEY || request.headers.get('x-internal-key') !== env.INTERNAL_API_KEY) return json({ error: 'Unauthorized' }, 401, headers);
