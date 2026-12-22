@@ -563,9 +563,10 @@ body:not(.is-logged-in) #welcomeAuth .auth-card {
  <div class="v30-note">VALHALLA 3.0 · Предварительная игровая система. Она не изменяет реальные спортивные показатели и не назначает физические бонусы.</div>
 </section>
 <section id="training" class="page"><div id="trainingGameHub" class="training-game-hub card"><div class="game-hub-top"><div><div class="eyebrow">THE WARRIOR'S TRAINING GROUNDS</div><h2>Зал испытаний</h2><p class="muted">Каждая сессия — шаг в твоей летописи.</p></div><div class="hub-sigil">ᚱ</div></div><div class="game-hub-stats" id="trainingHubStats"></div><div class="game-quest" id="trainingQuest"></div><div class="game-hub-actions"><button class="btn primary" type="button" onclick="document.getElementById('trainingForm').scrollIntoView({behavior:'smooth',block:'start'})">Создать испытание</button><button class="btn" type="button" onclick="showPage('history')">Летопись тренировок</button></div><div class="eyebrow" style="margin-top:18px">БЛИЖАЙШИЕ ИСПЫТАНИЯ</div><div id="gameScheduleList" class="game-schedule-list"></div></div><div class="training-heading"><div><div class="eyebrow">Твоя тренировочная территория</div><h2>Планируй. Выполняй. Становись сильнее.</h2><p class="section-intro">Расписание, рабочие сессии и история нагрузки — в одном месте.</p></div><button class="btn primary" type="button" onclick="document.getElementById('trainingForm').scrollIntoView({behavior:'smooth',block:'start'})">＋ Записать тренировку</button></div><div class="card planner-card"><div class="eyebrow">Тренировочный план</div><h3>Расписание атлета</h3><p class="muted">Добавь план на день: направление, фокус и короткую заметку.</p><form id="scheduleForm" class="formgrid schedule-form"><div class="field"><label for="scheduleDate">Дата</label><input id="scheduleDate" type="date" required></div><div class="field"><label for="scheduleKind">Направление</label><select id="scheduleKind"><option>Сила</option><option>Техника</option><option>Выносливость</option><option>Восстановление</option><option>Смешанная</option></select></div><div class="field full"><label for="scheduleFocus">Фокус тренировки</label><input id="scheduleFocus" required maxlength="90" placeholder="Например: пронация и контроль кисти"></div><div class="field full"><label for="scheduleNote">Заметка</label><input id="scheduleNote" maxlength="180" placeholder="Необязательно"></div><div class="actions field full"><button class="btn primary" type="submit">Добавить в расписание</button></div></form><div id="scheduleList" class="schedule-list"></div></div><div class="card workout-card"><div class="eyebrow">Тренировочная сессия</div><h2>Новая тренировка</h2><p class="muted">Запиши упражнения, подходы и результаты. Прошлую сессию можно загрузить как шаблон.</p>
-<form id="trainingForm"><div class="formgrid">
-<div class="field"><label for="date">Дата</label><input id="date" type="date" required></div><div class="field"><label for="kind">Тип тренировки</label><select id="kind"><option>Сила</option><option>Техника</option><option>Выносливость</option><option>Восстановительная</option><option>Смешанная</option></select></div>
-</div><div class="measure-row" style="margin-top:18px"><h3>Упражнения</h3><div class="actions" style="margin:0"><button class="btn smallbtn" type="button" id="repeatLastBtn">Повторить прошлую</button><button class="btn" type="button" id="addExerciseBtn">＋ Добавить упражнение</button></div></div><div id="lastWorkoutHint" class="muted" style="font-size:12px;margin:4px 0 10px"></div><datalist id="exerciseLibrary"><option value="Pronation / Пронация"><option value="Cupping / Сгибание кисти"><option value="Rising / Подъём кисти"><option value="Back Pressure / Тяга на себя"><option value="Side Pressure / Боковое давление"><option value="Wrist Flexion / Сгибание запястья"><option value="Finger Strength / Сила пальцев"><option value="Static Hold / Статическое удержание"><option value="Подтягивания"><option value="Молотковые сгибания"><option value="Подъём на бицепс"><option value="Сгибание кистей со штангой"></datalist><div class="library-hint">Выбери упражнение из списка или добавь своё.</div><div id="exerciseBuilder"></div>
+<div class="workout-form-banner"><span class="workout-form-index">01</span><div><div class="eyebrow">ПОДГОТОВКА К ТРЕНИРОВКЕ</div><p>Выбери день и направление — остальное соберём по шагам.</p></div><span class="workout-form-rune" aria-hidden="true">ᛟ</span></div>
+<form id="trainingForm"><div class="workout-setup"><div class="workout-setup-heading"><span>НАСТРОЙ СЕССИЮ</span><span>ШАГ 1 ИЗ 2</span></div><div class="formgrid workout-setup-grid">
+<div class="field workout-date-field"><label for="date">Дата тренировки</label><input id="date" type="date" required></div><div class="field workout-kind-field"><label for="kind">Направление</label><select id="kind"><option>Сила</option><option>Техника</option><option>Выносливость</option><option>Восстановительная</option><option>Смешанная</option></select></div>
+</div></div><div class="workout-exercises-heading"><div><span class="workout-step-number">02</span><h3>Упражнения</h3></div><span>ТВОЯ РАБОТА</span></div><div class="actions" style="margin:0"><button class="btn smallbtn" type="button" id="repeatLastBtn">Повторить прошлую</button><button class="btn" type="button" id="addExerciseBtn">＋ Добавить упражнение</button></div></div><div id="lastWorkoutHint" class="muted" style="font-size:12px;margin:4px 0 10px"></div><datalist id="exerciseLibrary"><option value="Pronation / Пронация"><option value="Cupping / Сгибание кисти"><option value="Rising / Подъём кисти"><option value="Back Pressure / Тяга на себя"><option value="Side Pressure / Боковое давление"><option value="Wrist Flexion / Сгибание запястья"><option value="Finger Strength / Сила пальцев"><option value="Static Hold / Статическое удержание"><option value="Подтягивания"><option value="Молотковые сгибания"><option value="Подъём на бицепс"><option value="Сгибание кистей со штангой"></datalist><div class="library-hint">Выбери упражнение из списка или добавь своё.</div><div id="exerciseBuilder"></div>
 <details class="optional-details" style="margin-top:14px"><summary>Дополнительно: техника, восстановление и заметки</summary><div class="formgrid" style="margin-top:12px"><div class="field"><label for="technique">Качество техники</label><select id="technique"><option value="0">Не оценивал</option><option value="1">Нужно улучшить</option><option value="2">Стабильно</option><option value="3">Чистое исполнение</option></select></div><div class="field"><label for="recovery">Состояние / восстановление</label><select id="recovery"><option value="0">Не отмечал</option><option value="1">Плохое</option><option value="2">Среднее</option><option value="3">Хорошее</option></select></div><div class="field full"><label for="notes">Заметки к тренировке</label><textarea id="notes" placeholder="Общее самочувствие, что получилось, что исправить"></textarea></div></div></details>
 <label class="check"><input id="completed" type="checkbox" checked> Тренировка завершена</label><div class="actions"><button class="btn primary" type="button" id="launchWorkoutBtn">Начать тренировку</button><button class="btn" type="submit">Сохранить тренировку</button><button class="btn" type="reset">Очистить</button></div></form></div></div></section>
 <section id="profile" class="page"><div class="grid">
@@ -1106,4 +1107,51 @@ window.VALHALLA_CORE={getState:()=>state,save:()=>save(),getUser:()=>currentUser
  document.addEventListener('touchcancel',()=>{tracking=false;distance=0;indicator.classList.remove('visible');indicator.style.transform='translate(-50%,-150%)'},{passive:true});
 })();
 </script>
+
+<style id="valhalla-workout-form-polish-20261222">
+/* VALHALLA workout composer: compact, aligned and distinctive without changing training data logic. */
+.workout-card{box-sizing:border-box;overflow:hidden;border:1px solid rgba(201,164,95,.48);border-radius:18px;background:radial-gradient(ellipse at 100% 0%,rgba(201,164,95,.10),transparent 42%),linear-gradient(145deg,#1a2526 0%,#11191b 72%);padding:clamp(16px,3vw,24px);box-shadow:0 14px 34px rgba(0,0,0,.18)}
+.workout-card *{box-sizing:border-box}
+.workout-card>h2{font-size:clamp(27px,5vw,34px);line-height:1.12;margin:8px 0 9px;color:#eee2c6}
+.workout-card>p.muted{max-width:620px;line-height:1.55;margin:0 0 18px}
+.workout-form-banner{display:flex;align-items:center;gap:12px;margin:4px 0 17px;padding:12px 13px;border:1px solid rgba(201,164,95,.24);border-radius:13px;background:linear-gradient(110deg,rgba(201,164,95,.11),rgba(12,19,20,.32))}
+.workout-form-index{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(201,164,95,.55);border-radius:11px;color:#e0bd78;font:700 17px Georgia,serif}
+.workout-form-banner .eyebrow{font-size:10px;letter-spacing:.15em}
+.workout-form-banner p{margin:4px 0 0;color:#b6bcb6;font-size:12px;line-height:1.4}
+.workout-form-rune{margin-left:auto;color:rgba(218,185,117,.75);font:30px Georgia,serif}
+.workout-setup{padding:14px;border:1px solid rgba(201,164,95,.25);border-radius:14px;background:rgba(8,14,15,.38)}
+.workout-setup-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;color:#d6b875;font-size:10px;letter-spacing:.14em;font-weight:700}
+.workout-setup-heading span:last-child{color:#89958f;font-size:9px;white-space:nowrap}
+.workout-setup-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px}
+.workout-card .workout-setup .field{min-width:0;width:100%;max-width:100%;}
+.workout-card .workout-setup input#date,.workout-card .workout-setup select#kind{display:block;width:100%;min-width:0;max-width:100%;height:47px;margin:0;padding:0 11px;border:1px solid #46514d;border-radius:10px;background:#0b1112;color:#eee9dc;font-size:15px;line-height:normal;box-sizing:border-box;text-align:left;}
+.workout-card .workout-setup input#date{-webkit-appearance:none;appearance:none;}
+.workout-card .workout-setup input#date::-webkit-date-and-time-value{text-align:left;margin:0;}
+.workout-card .workout-setup input#date::-webkit-calendar-picker-indicator{opacity:.72;margin-left:5px;}
+.workout-card .workout-setup .field label{margin:0 0 2px 2px;color:#aeb8b2;font-size:12px;}
+.workout-exercises-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:21px 0 10px;padding-bottom:9px;border-bottom:1px solid rgba(201,164,95,.22)}
+.workout-exercises-heading>div{display:flex;align-items:center;gap:9px;min-width:0}
+.workout-exercises-heading h3{margin:0;color:#e9dcc0;font-size:22px}
+.workout-step-number{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:8px;background:rgba(201,164,95,.14);border:1px solid rgba(201,164,95,.35);color:#d9b976;font:700 12px Georgia,serif}
+.workout-exercises-heading>span{color:#89958f;font-size:9px;letter-spacing:.14em;white-space:nowrap}
+.workout-card .measure-row{margin-top:12px!important;align-items:stretch;gap:10px;flex-wrap:wrap}
+.workout-card .measure-row .actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.workout-card .measure-row .actions .btn{min-width:0;width:100%;min-height:46px;padding:9px 10px;border-radius:10px;white-space:normal;line-height:1.25}
+.workout-card #exerciseBuilder{display:grid;gap:10px}
+.workout-card .exercise-card{border-radius:13px;padding:13px;background:linear-gradient(145deg,rgba(28,39,40,.95),rgba(12,18,19,.95));}
+.workout-card #trainingForm>.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.workout-card #trainingForm>.actions .btn{min-height:46px;border-radius:10px;}
+.workout-card #trainingForm>.actions .btn.primary{grid-column:1/-1;}
+@media(max-width:620px){
+ .workout-card{padding:14px;border-radius:16px}
+ .workout-setup{padding:12px}
+ .workout-setup-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .workout-card .workout-setup input#date,.workout-card .workout-setup select#kind{height:45px;font-size:15px;padding-left:11px;padding-right:9px}
+ .workout-form-banner{padding:10px;gap:9px}
+ .workout-form-rune{font-size:25px}
+ .workout-card .measure-row .actions{grid-template-columns:1fr 1fr}
+}
+@media(max-width:390px){.workout-card .measure-row .actions{grid-template-columns:1fr}.workout-card #trainingForm>.actions{grid-template-columns:1fr}.workout-card #trainingForm>.actions .btn.primary{grid-column:auto}}
+</style>
+
 </body></html>
