@@ -7,36 +7,41 @@ const b64u = (bytes) =>
     .replace(/\//g, "_")
     .replace(/=+$/g, "");
 
-const unb64u = (s) =>
+const unb64u = (value) =>
   Uint8Array.from(
-    atob(s.replace(/-/g, "+").replace(/_/g, "/") +
-      "=".repeat((4 - s.length % 4) % 4)),
+    atob(value.replace(/-/g, "+").replace(/_/g, "/") +
+      "=".repeat((4 - value.length % 4) % 4)),
     c => c.charCodeAt(0)
   );
 
-const json = (data, status = 200, headers = {}) =>
-  new Response(JSON.stringify(data), {
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
       ...headers
     }
   });
+}
 
-const cors = (origin) => ({
-  "access-control-allow-origin": origin || "null",
-  "access-control-allow-methods": "GET,POST,OPTIONS",
-  "access-control-allow-headers":
-    "authorization,content-type,x-internal-key,x-setup-token",
-  "vary": "Origin"
-});
+function cors(origin) {
+  return {
+    "access-control-allow-origin": origin || "null",
+    "access-control-allow-methods": "GET,POST,OPTIONS",
+    "access-control-allow-headers": "authorization,content-type,x-internal-key",
+    "vary": "Origin"
+  };
+}
 
 async function hmac(keyBytes, data) {
   const key = await crypto.subtle.importKey(
-    "raw", keyBytes,
+    "raw",
+    keyBytes,
     { name: "HMAC", hash: "SHA-256" },
-    false, ["sign"]
+    false,
+    ["sign"]
   );
+
   return new Uint8Array(
     await crypto.subtle.sign("HMAC", key, data)
   );
@@ -51,6 +56,7 @@ async function hkdfExpand(prk, info, length) {
     const input = new Uint8Array(
       previous.length + info.length + 1
     );
+
     input.set(previous);
     input.set(info, previous.length);
     input[input.length - 1] = counter++;
@@ -60,6 +66,7 @@ async function hkdfExpand(prk, info, length) {
     const next = new Uint8Array(
       output.length + previous.length
     );
+
     next.set(output);
     next.set(previous, output.length);
     output = next;
@@ -102,14 +109,15 @@ async function encryptPush(subscription, payload) {
     )
   );
 
-  const info = enc.encode("WebPush: info\0");
+  const prefix = enc.encode("WebPush: info\0");
+
   const context = new Uint8Array(
-    info.length + clientPublic.length + serverPublic.length
+    prefix.length + clientPublic.length + serverPublic.length
   );
 
-  context.set(info);
-  context.set(clientPublic, info.length);
-  context.set(serverPublic, info.length + clientPublic.length);
+  context.set(prefix);
+  context.set(clientPublic, prefix.length);
+  context.set(serverPublic, prefix.length + clientPublic.length);
 
   const prk = await hmac(authSecret, shared);
   const ikm = await hkdfExpand(prk, context, 32);
@@ -136,7 +144,11 @@ async function encryptPush(subscription, payload) {
   record[plain.length] = 2;
 
   const aesKey = await crypto.subtle.importKey(
-    "raw", cek, "AES-GCM", false, ["encrypt"]
+    "raw",
+    cek,
+    "AES-GCM",
+    false,
+    ["encrypt"]
   );
 
   const ciphertext = new Uint8Array(
@@ -156,10 +168,7 @@ async function encryptPush(subscription, payload) {
   header[20] = serverPublic.length;
   header.set(serverPublic, 21);
 
-  const body = new Uint8Array(
-    header.length + ciphertext.length
-  );
-
+  const body = new Uint8Array(header.length + ciphertext.length);
   body.set(header);
   body.set(ciphertext, header.length);
 
@@ -168,7 +177,6 @@ async function encryptPush(subscription, payload) {
 
 async function vapidToken(endpoint, env) {
   const url = new URL(endpoint);
-
   const privateValue =
     env.VAPID_PRIVATE_KEY || env.VAPID_PRIVATE_JWK;
 
@@ -188,9 +196,7 @@ async function vapidToken(endpoint, env) {
   const publicBytes = unb64u(env.VAPID_PUBLIC_KEY);
 
   if (publicBytes.length !== 65 || publicBytes[0] !== 4) {
-    throw new Error(
-      "VAPID_PUBLIC_KEY must be an uncompressed P-256 public key"
-    );
+    throw new Error("Invalid VAPID public key");
   }
 
   const x = b64u(publicBytes.slice(1, 33));
@@ -227,28 +233,36 @@ async function vapidToken(endpoint, env) {
 
   const input = `${head}.${body}`;
 
-  const sig = await crypto.subtle.sign(
+  const signature = await crypto.subtle.sign(
     { name: "ECDSA", hash: "SHA-256" },
     key,
     enc.encode(input)
   );
 
-  return `${input}.${b64u(sig)}`;
+  return `${input}.${b64u(signature)}`;
 }
 
 async function sendOne(row, payload, env) {
   const token = await vapidToken(row.endpoint, env);
 
-  const body = await encryptPush(row, payload);
+  const body = await encryptPush(
+    {
+      endpoint: row.endpoint,
+      keys: {
+        p256dh: row.p256dh,
+        auth: row.auth
+      }
+    },
+    payload
+  );
 
   const response = await fetch(row.endpoint, {
     method: "POST",
     headers: {
-      "authorization":
-        `vapid t=${token}, k=${env.VAPID_PUBLIC_KEY}`,
+      authorization: `vapid t=${token}, k=${env.VAPID_PUBLIC_KEY}`,
       "content-encoding": "aes128gcm",
       "content-type": "application/octet-stream",
-      "ttl": "86400"
+      ttl: "86400"
     },
     body
   });
@@ -261,7 +275,7 @@ async function supabaseUser(request, env) {
 
   if (!auth.startsWith("Bearer ")) return null;
 
-  const r = await fetch(
+  const response = await fetch(
     `${env.SUPABASE_URL}/auth/v1/user`,
     {
       headers: {
@@ -271,50 +285,40 @@ async function supabaseUser(request, env) {
     }
   );
 
-  if (!r.ok) return null;
+  if (!response.ok) return null;
 
-  return await r.json();
+  return await response.json();
 }
 
 async function db(path, env, options = {}) {
-  return fetch(
-    `${env.SUPABASE_URL}/rest/v1/${path}`,
-    {
-      ...options,
-      headers: {
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-        authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-        "content-type": "application/json",
-        ...(options.headers || {})
-      }
+  return fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      "content-type": "application/json",
+      ...(options.headers || {})
     }
-  );
+  });
 }
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
     const origin = request.headers.get("origin");
     const allowed = env.APP_ORIGIN;
+    const headers = cors(allowed || origin);
 
     if (request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: cors(origin)
-      });
+      return new Response(null, { status: 204, headers });
     }
 
     if (allowed && origin && origin !== allowed) {
-      return json({ error: "Origin not allowed" }, 403);
+      return json({ error: "Origin not allowed" }, 403, headers);
     }
 
-    const headers = cors(allowed || origin);
-    const url = new URL(request.url);
-
     try {
-      if (
-        request.method === "GET" &&
-        url.pathname === "/health"
-      ) {
+      if (request.method === "GET" && url.pathname === "/health") {
         const required = [
           "SUPABASE_URL",
           "SUPABASE_ANON_KEY",
@@ -325,15 +329,11 @@ export default {
 
         const missing = required.filter(name => !env[name]);
 
-        return json(
-          {
-            ok: missing.length === 0,
-            service: "valhalla-push",
-            missing
-          },
-          missing.length ? 503 : 200,
-          headers
-        );
+        return json({
+          ok: missing.length === 0,
+          service: "valhalla-push",
+          missing
+        }, missing.length ? 503 : 200, headers);
       }
 
       if (
@@ -341,11 +341,7 @@ export default {
         url.pathname === "/vapid-public-key"
       ) {
         if (!env.VAPID_PUBLIC_KEY) {
-          return json(
-            { error: "Push is not configured" },
-            503,
-            headers
-          );
+          return json({ error: "Push is not configured" }, 503, headers);
         }
 
         return json(
@@ -370,13 +366,10 @@ export default {
         if (
           !sub?.endpoint ||
           !sub?.keys?.p256dh ||
-          !sub?.keys?.auth
+          !sub?.keys?.auth ||
+          !sub.endpoint.startsWith("https://")
         ) {
-          return json(
-            { error: "Invalid subscription" },
-            400,
-            headers
-          );
+          return json({ error: "Invalid subscription" }, 400, headers);
         }
 
         const record = {
@@ -400,11 +393,10 @@ export default {
         );
 
         if (!saved.ok) {
-          return json(
-            { error: "Could not save subscription" },
-            502,
-            headers
-          );
+          return json({
+            error: "Could not save subscription",
+            details: await saved.text()
+          }, 502, headers);
         }
 
         return json({ ok: true }, 200, headers);
@@ -423,11 +415,7 @@ export default {
         const { endpoint } = await request.json();
 
         if (!endpoint) {
-          return json(
-            { error: "Missing endpoint" },
-            400,
-            headers
-          );
+          return json({ error: "Missing endpoint" }, 400, headers);
         }
 
         const deleted = await db(
@@ -437,11 +425,7 @@ export default {
         );
 
         if (!deleted.ok) {
-          return json(
-            { error: "Could not remove subscription" },
-            502,
-            headers
-          );
+          return json({ error: "Could not remove subscription" }, 502, headers);
         }
 
         return json({ ok: true }, 200, headers);
@@ -451,12 +435,9 @@ export default {
         request.method === "POST" &&
         url.pathname === "/send"
       ) {
-        const internalKey =
-          env.INTERNAL_API_KEY || env.Generator_Token;
-
         if (
-          !internalKey ||
-          request.headers.get("x-internal-key") !== internalKey
+          !env.INTERNAL_API_KEY ||
+          request.headers.get("x-internal-key") !== env.INTERNAL_API_KEY
         ) {
           return json({ error: "Unauthorized" }, 401, headers);
         }
@@ -464,50 +445,40 @@ export default {
         const data = await request.json();
 
         if (!data.user_id || !data.title || !data.body) {
-          return json(
-            { error: "user_id, title and body are required" },
-            400,
-            headers
-          );
+          return json({
+            error: "user_id, title and body are required"
+          }, 400, headers);
         }
 
-        const q =
+        const query =
           `push_subscriptions?user_id=eq.${encodeURIComponent(data.user_id)}&select=id,endpoint,p256dh,auth,preferences`;
 
-        const result = await db(q, env);
+        const result = await db(query, env);
 
         if (!result.ok) {
-          return json(
-            { error: "Could not load subscriptions" },
-            502,
-            headers
-          );
+          return json({ error: "Could not load subscriptions" }, 502, headers);
         }
 
         const rows = await result.json();
+
+        const category = data.category || "general";
 
         const payload = {
           title: data.title,
           body: data.body,
           url: data.url || "/",
           tag: data.tag || "valhalla",
-          category: data.category || "general"
+          category
         };
 
+        const eligible = rows.filter(
+          row => row.preferences?.[category] !== false
+        );
+
         const outcomes = await Promise.all(
-          rows.map(async row => {
+          eligible.map(async row => {
             try {
-              const status = await sendOne(
-                {
-                  endpoint: row.endpoint,
-                  keys: {
-                    p256dh: row.p256dh,
-                    auth: row.auth
-                  }
-                },
-                payload,
-                env
-              );
+              const status = await sendOne(row, payload, env);
 
               if (status === 404 || status === 410) {
                 await db(
@@ -518,35 +489,26 @@ export default {
               }
 
               return { status };
-            } catch (e) {
-              return { error: String(e) };
+            } catch (error) {
+              return { error: String(error) };
             }
           })
         );
 
-        return json(
-          {
-            ok: true,
-            attempted: rows.length,
-            outcomes
-          },
-          200,
-          headers
-        );
+        return json({
+          ok: true,
+          attempted: eligible.length,
+          outcomes
+        }, 200, headers);
       }
 
-      return json({ error: "Not found" }, 404, headers);
+      return json({ error: "Not found", path: url.pathname }, 404, headers);
 
-    } catch (e) {
-      return json(
-        {
-          error: "Internal error",
-          details: String(e)
-        },
-        500,
-        headers
-      );
+    } catch (error) {
+      return json({
+        error: "Internal error",
+        details: String(error)
+      }, 500, headers);
     }
   }
 };
-
