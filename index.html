@@ -317,7 +317,8 @@ button.btn,.nav button{display:inline-flex;align-items:center;justify-content:ce
 .dossier-social-stat strong{font-size:25px!important;line-height:1;}
 .dossier-social-stat span{font-size:13px;letter-spacing:.02em;}
 @media(max-width:720px){
- .home-dashboard{padding-bottom:112px!important;}
+ main{padding-bottom:112px!important;}
+ .home-dashboard{padding-bottom:0!important;}
  .home-bottom-nav{position:fixed;z-index:90;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px 5px 7px;border:1px solid rgba(205,177,119,.38);border-radius:19px;background:linear-gradient(145deg,rgba(27,39,39,.97),rgba(9,15,17,.98));box-shadow:0 12px 35px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.06);backdrop-filter:blur(20px);}
  .home-bottom-nav button{position:relative;display:flex;min-width:0;min-height:57px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 1px;border:0;border-radius:12px;background:transparent;color:#89968f;font-size:10px;white-space:nowrap;transition:background .2s ease,color .2s ease;}
  .home-bottom-nav button .nav-icon{display:grid;place-items:center;width:31px;height:29px;border:1px solid transparent;border-radius:9px;color:currentColor;}
@@ -328,6 +329,141 @@ button.btn,.nav button{display:inline-flex;align-items:center;justify-content:ce
  .home-bottom-nav button.active:before{content:"";position:absolute;top:0;left:28%;right:28%;height:2px;border-radius:3px;background:linear-gradient(90deg,transparent,#d8b875,transparent);}
 }
 @media(min-width:721px){.home-bottom-nav{display:none}}
+</style>
+
+<style id="valhalla-auth-and-profile-layout-fix-2026">
+/* Signed-out state: show only the branded sign-in / registration screen. */
+body:not(.is-logged-in) .wrap,
+body:not(.is-logged-in) .home-bottom-nav,
+body:not(.is-logged-in) .footer,
+body:not(.is-logged-in) .toast,
+body:not(.is-logged-in) .menu-shade,
+body:not(.is-logged-in) .sidebar,
+body:not(.is-logged-in) #memberProfileModal,
+body:not(.is-logged-in) #communitySubpage {
+  display:none !important;
+}
+body:not(.is-logged-in) .welcome-screen {
+  display:flex !important;
+  min-height:100svh;
+  align-items:center;
+  justify-content:center;
+  padding:20px 14px calc(20px + env(safe-area-inset-bottom));
+}
+body:not(.is-logged-in) .welcome-tagline,
+body:not(.is-logged-in) .welcome-footer {
+  display:none !important;
+}
+body:not(.is-logged-in) .welcome-panel {
+  width:min(100%,560px);
+  margin:auto;
+}
+body:not(.is-logged-in) .welcome-content {
+  padding:30px 22px 26px;
+}
+body:not(.is-logged-in) #welcomeAuth .auth-card {
+  margin:22px 0 0;
+}
+/* Keep the athlete dossier immediately below the header on mobile. */
+#profile.page.active {
+  margin-top:0 !important;
+  padding-top:0 !important;
+}
+#profile.page.active > .grid {
+  margin-top:0 !important;
+  padding-top:0 !important;
+}
+#profile.page.active .athlete-profile-main {
+  margin-top:0 !important;
+}
+</style>
+
+
+<style id="valhalla-unified-page-layout-2026">
+/* Keep every destination aligned directly beneath the shared header, like the home dashboard. */
+.wrap > main { margin:0 !important; padding-top:0 !important; }
+.wrap > main > .page { margin:0 !important; padding-top:0 !important; }
+.wrap > main > .page.active { display:block; margin-block-start:0 !important; padding-block-start:0 !important; }
+/* The profile and community should use the same compact top rhythm as the home page. */
+#profile.page.active > .grid,
+#community.page.active > .community-hero { margin-top:0 !important; }
+#profile.page.active .athlete-profile-main { margin-top:0 !important; }
+@media (max-width:720px) {
+  .wrap > main { padding-bottom:112px !important; }
+  .wrap > main > .page.active { scroll-margin-top:0 !important; }
+  #community.page.active .community-hero { padding:20px 18px !important; border-radius:18px !important; }
+  #profile.page.active .athlete-profile-main { border-radius:18px !important; }
+}
+</style>
+
+
+<style id="valhalla-home-style-rollout-2026-12-22">
+/* Match the top rhythm and visual language of the home dashboard on profile and community. */
+@media (max-width: 720px) {
+  #profile.page.active > .grid,
+  #community.page.active > .community-hero {
+    margin-top: 0 !important;
+  }
+}
+/* Reuse the home dashboard's layered dark teal surfaces, warm borders and generous rounding. */
+/* Extend the home card geometry to the remaining sections without replacing their artwork. */
+.page:not(#home) .card {
+  border-radius: 16px !important;
+  border-color: rgba(205,177,119,.30) !important;
+}
+#profile .athlete-profile-main,
+#community .community-hero,
+#community .community-grid > .card {
+  border-radius: 18px !important;
+  border-color: rgba(205,177,119,.34) !important;
+  background: linear-gradient(145deg, rgba(27,39,39,.98), rgba(12,19,21,.98)) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.035);
+}
+#profile .profile-fact,
+#community .community-grid > .card {
+  border-radius: 13px !important;
+}
+#community .community-hero {
+  background: radial-gradient(ellipse at 86% 0%, rgba(197,161,94,.17), transparent 43%), linear-gradient(145deg, #1b2727, #0c1315) !important;
+}
+#profile .athlete-profile-main { padding: clamp(18px, 3vw, 25px) !important; }
+#community .community-hero { padding: clamp(18px, 3vw, 25px) !important; }
+</style>
+
+<style id="valhalla-page-top-layout-fix-2026-12-22">
+/* Root layout fix: main is a normal document flow, not a grid.
+   Hidden sections must not leave an implicit grid track or vertical gap. */
+.wrap > main {
+  display: block !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding-top: 0 !important;
+}
+.wrap > main > section.page {
+  margin: 0 !important;
+  padding-top: 0 !important;
+  min-height: 0 !important;
+}
+.wrap > main > section.page.active {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  margin-block-start: 0 !important;
+  padding-block-start: 0 !important;
+}
+#profile.page.active > .grid,
+#community.page.active > .community-hero {
+  margin-block-start: 0 !important;
+  padding-block-start: 0 !important;
+}
+@media (max-width: 720px) {
+  .wrap > main { padding-bottom: 112px !important; }
+  #profile.page.active .athlete-profile-main,
+  #community.page.active .community-hero {
+    margin-top: 0 !important;
+  }
+}
 </style>
 
 </head>
@@ -350,10 +486,10 @@ button.btn,.nav button{display:inline-flex;align-items:center;justify-content:ce
   </div>
 </section>
 <div class="wrap">
-<header class="top"><div class="brand-side"><button class="menu-toggle" id="menuToggle" aria-label="Открыть меню">☰</button><button class="community-shortcut" id="communityShortcut" type="button" onclick="showPage('community')" aria-label="Открыть сообщество">♧ <span>Сообщество</span></button><div><div class="brand">THE NORTHERN PATH · TRAINING SYSTEM</div><h1>VALHALLA</h1><div class="sub"><span class="arm-label">ARM</span><span class="wrestling-word">WRESTLING</span></div></div></div><button class="account-button" id="accountButton" type="button" aria-label="Открыть профиль"><span class="account-glyph">ᛟ</span><span class="account-indicator" id="accountIndicator"></span></button></header>
+<header class="top"><div class="brand-side"><button class="menu-toggle" id="menuToggle" aria-label="Открыть меню">☰</button><div><div class="brand">THE NORTHERN PATH · TRAINING SYSTEM</div><h1>VALHALLA</h1><div class="sub"><span class="arm-label">ARM</span><span class="wrestling-word">WRESTLING</span></div></div></div><button class="account-button" id="accountButton" type="button" aria-label="Открыть профиль"><span class="account-glyph">ᛟ</span><span class="account-indicator" id="accountIndicator"></span></button></header>
 
-<div class="menu-shade" id="menuShade"></div><aside class="sidebar" id="sidebar" aria-label="Главная навигация"><div class="side-head"><div><div class="eyebrow">THE NORTHERN PATH</div><div class="side-title">VALHALLA</div><div class="muted side-sub">ARM WRESTLING</div></div><button class="menu-close" id="menuClose" aria-label="Закрыть меню">×</button></div><div class="side-caption">ПУТЬ АТЛЕТА</div><nav class="side-nav" aria-label="Разделы приложения">
-<button class="active" data-page="home"><span>ᚦ</span>Зал воина</button><button data-page="profile"><span>ᛟ</span>Профиль атлета</button><button data-page="training"><span>ᚱ</span>Тренировки</button><button data-page="development"><span>ᛉ</span>Развитие</button><button data-page="path"><span>ᚠ</span>Путь воина</button><button data-page="academy"><span>ᚨ</span>Академия армрестлинга</button><button data-page="history"><span>ᚲ</span>Летопись</button><button data-page="achievements"><span>ᛃ</span>Достижения</button><button data-page="community"><span>ᛟ</span>Сообщество</button><button data-page="data"><span>⚙</span>Настройки и архив</button></nav><div class="side-foot">DISCIPLINE · STRENGTH · HONOUR</div></aside>
+<div class="menu-shade" id="menuShade"></div><aside class="sidebar" id="sidebar" aria-label="Главная навигация"><div class="side-head"><div><div class="eyebrow">THE NORTHERN PATH</div><div class="side-title">VALHALLA</div><div class="muted side-sub">ARM WRESTLING</div></div><button class="menu-close" id="menuClose" aria-label="Закрыть меню">×</button></div><div class="side-caption">ДОПОЛНИТЕЛЬНЫЕ РАЗДЕЛЫ</div><nav class="side-nav" aria-label="Разделы приложения">
+<button data-page="path"><span>ᚠ</span>Путь воина</button><button data-page="academy"><span>ᚨ</span>Академия армрестлинга</button><button data-page="history"><span>ᚲ</span>Летопись</button><button data-page="achievements"><span>ᛃ</span>Достижения</button><button data-page="data"><span>⚙</span>Настройки и архив</button></nav><div class="side-foot">DISCIPLINE · STRENGTH · HONOUR</div></aside>
 <main>
 <section id="home" class="page active home-dashboard">
   <div class="home-welcome">
@@ -362,7 +498,7 @@ button.btn,.nav button{display:inline-flex;align-items:center;justify-content:ce
   </div>
   <div class="home-primary card">
     <div class="home-primary-copy"><span class="home-kicker">ТВОЙ СЛЕДУЮЩИЙ ШАГ</span><h2>Время тренироваться</h2><p class="muted">Запиши занятие и продолжай развивать силу и технику.</p></div>
-    <button class="btn primary home-start" type="button" onclick="showPage('training')">＋ Начать тренировку</button>
+    <button class="btn primary home-start" type="button" onclick="beginHomeWorkout()">＋ Начать тренировку</button>
     <button class="home-secondary-link" type="button" onclick="showPage('academy')">Открыть Академию <span>↗</span></button>
   </div>
   <div class="home-progress card">
@@ -390,13 +526,7 @@ button.btn,.nav button{display:inline-flex;align-items:center;justify-content:ce
     <button type="button" onclick="showPage('path')"><span>ᚠ</span><strong>Специализация</strong><small>Твой путь развития</small><b>↗</b></button>
     <button type="button" onclick="showPage('achievements')"><span>✦</span><strong>Достижения</strong><small>Награды и рекорды</small><b>↗</b></button>
   </div>
-  <nav class="home-bottom-nav" aria-label="Быстрая навигация">
-     <button class="active" type="button" onclick="showPage('home')" aria-label="Главная"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7v9.2a1.3 1.3 0 0 1-1.3 1.3h-4.6v-6.2h-5.2V21H4.8a1.3 1.3 0 0 1-1.3-1.3z"/></svg></span><small>Главная</small></button>
-     <button type="button" onclick="showPage('training')" aria-label="Тренировки"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8v8M2.8 10v4M19 8v8m2.2-6v4M5 12h14M8 5l8 14"/></svg></span><small>Тренировки</small></button>
-     <button type="button" onclick="showPage('development')" aria-label="Прогресс"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5 9 13l3.3 2.8L20 7.5M14.5 7.5H20v5.5"/><path d="M4 21h16"/></svg></span><small>Прогресс</small></button>
-     <button type="button" onclick="showPage('community')" aria-label="Сообщество"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3.5 19c.4-3.2 2.3-5 5.5-5s5.1 1.8 5.5 5M14 14.5c3.7-.7 6 1 6.5 4.5"/></svg></span><small>Сообщество</small></button>
-     <button type="button" onclick="showPage('profile')" aria-label="Профиль"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.6-4.1 3.1-6.2 7.5-6.2s6.9 2.1 7.5 6.2"/></svg></span><small>Профиль</small></button>
-   </nav>
+  
 </section>
 <section id="development" class="page">
  <div class="development-hero card">
@@ -433,9 +563,10 @@ button.btn,.nav button{display:inline-flex;align-items:center;justify-content:ce
  <div class="v30-note">VALHALLA 3.0 · Предварительная игровая система. Она не изменяет реальные спортивные показатели и не назначает физические бонусы.</div>
 </section>
 <section id="training" class="page"><div id="trainingGameHub" class="training-game-hub card"><div class="game-hub-top"><div><div class="eyebrow">THE WARRIOR'S TRAINING GROUNDS</div><h2>Зал испытаний</h2><p class="muted">Каждая сессия — шаг в твоей летописи.</p></div><div class="hub-sigil">ᚱ</div></div><div class="game-hub-stats" id="trainingHubStats"></div><div class="game-quest" id="trainingQuest"></div><div class="game-hub-actions"><button class="btn primary" type="button" onclick="document.getElementById('trainingForm').scrollIntoView({behavior:'smooth',block:'start'})">Создать испытание</button><button class="btn" type="button" onclick="showPage('history')">Летопись тренировок</button></div><div class="eyebrow" style="margin-top:18px">БЛИЖАЙШИЕ ИСПЫТАНИЯ</div><div id="gameScheduleList" class="game-schedule-list"></div></div><div class="training-heading"><div><div class="eyebrow">Твоя тренировочная территория</div><h2>Планируй. Выполняй. Становись сильнее.</h2><p class="section-intro">Расписание, рабочие сессии и история нагрузки — в одном месте.</p></div><button class="btn primary" type="button" onclick="document.getElementById('trainingForm').scrollIntoView({behavior:'smooth',block:'start'})">＋ Записать тренировку</button></div><div class="card planner-card"><div class="eyebrow">Тренировочный план</div><h3>Расписание атлета</h3><p class="muted">Добавь план на день: направление, фокус и короткую заметку.</p><form id="scheduleForm" class="formgrid schedule-form"><div class="field"><label for="scheduleDate">Дата</label><input id="scheduleDate" type="date" required></div><div class="field"><label for="scheduleKind">Направление</label><select id="scheduleKind"><option>Сила</option><option>Техника</option><option>Выносливость</option><option>Восстановление</option><option>Смешанная</option></select></div><div class="field full"><label for="scheduleFocus">Фокус тренировки</label><input id="scheduleFocus" required maxlength="90" placeholder="Например: пронация и контроль кисти"></div><div class="field full"><label for="scheduleNote">Заметка</label><input id="scheduleNote" maxlength="180" placeholder="Необязательно"></div><div class="actions field full"><button class="btn primary" type="submit">Добавить в расписание</button></div></form><div id="scheduleList" class="schedule-list"></div></div><div class="card workout-card"><div class="eyebrow">Тренировочная сессия</div><h2>Новая тренировка</h2><p class="muted">Запиши упражнения, подходы и результаты. Прошлую сессию можно загрузить как шаблон.</p>
-<form id="trainingForm"><div class="formgrid">
-<div class="field"><label for="date">Дата</label><input id="date" type="date" required></div><div class="field"><label for="kind">Тип тренировки</label><select id="kind"><option>Сила</option><option>Техника</option><option>Выносливость</option><option>Восстановительная</option><option>Смешанная</option></select></div>
-</div><div class="measure-row" style="margin-top:18px"><h3>Упражнения</h3><div class="actions" style="margin:0"><button class="btn smallbtn" type="button" id="repeatLastBtn">Повторить прошлую</button><button class="btn" type="button" id="addExerciseBtn">＋ Добавить упражнение</button></div></div><div id="lastWorkoutHint" class="muted" style="font-size:12px;margin:4px 0 10px"></div><datalist id="exerciseLibrary"><option value="Pronation / Пронация"><option value="Cupping / Сгибание кисти"><option value="Rising / Подъём кисти"><option value="Back Pressure / Тяга на себя"><option value="Side Pressure / Боковое давление"><option value="Wrist Flexion / Сгибание запястья"><option value="Finger Strength / Сила пальцев"><option value="Static Hold / Статическое удержание"><option value="Подтягивания"><option value="Молотковые сгибания"><option value="Подъём на бицепс"><option value="Сгибание кистей со штангой"></datalist><div class="library-hint">Выбери упражнение из списка или добавь своё.</div><div id="exerciseBuilder"></div>
+<div class="workout-form-banner"><span class="workout-form-index">01</span><div><div class="eyebrow">ПОДГОТОВКА К ТРЕНИРОВКЕ</div><p>Выбери день и направление — остальное соберём по шагам.</p></div><span class="workout-form-rune" aria-hidden="true">ᛟ</span></div>
+<form id="trainingForm"><div class="workout-setup"><div class="workout-setup-heading"><span>НАСТРОЙ СЕССИЮ</span><span>ШАГ 1 ИЗ 2</span></div><div class="formgrid workout-setup-grid">
+<div class="field workout-date-field"><label for="date">Дата тренировки</label><input id="date" type="date" required></div><div class="field workout-kind-field"><label for="kind">Направление</label><select id="kind"><option>Сила</option><option>Техника</option><option>Выносливость</option><option>Восстановительная</option><option>Смешанная</option></select></div>
+</div></div><div class="workout-exercises-heading"><div><span class="workout-step-number">02</span><h3>Упражнения</h3></div><span>ТВОЯ РАБОТА</span></div><div class="actions" style="margin:0"><button class="btn smallbtn" type="button" id="repeatLastBtn">Повторить прошлую</button><button class="btn" type="button" id="addExerciseBtn">＋ Добавить упражнение</button></div></div><div id="lastWorkoutHint" class="muted" style="font-size:12px;margin:4px 0 10px"></div><datalist id="exerciseLibrary"><option value="Pronation / Пронация"><option value="Cupping / Сгибание кисти"><option value="Rising / Подъём кисти"><option value="Back Pressure / Тяга на себя"><option value="Side Pressure / Боковое давление"><option value="Wrist Flexion / Сгибание запястья"><option value="Finger Strength / Сила пальцев"><option value="Static Hold / Статическое удержание"><option value="Подтягивания"><option value="Молотковые сгибания"><option value="Подъём на бицепс"><option value="Сгибание кистей со штангой"></datalist><div class="library-hint">Выбери упражнение из списка или добавь своё.</div><div id="exerciseBuilder"></div>
 <details class="optional-details" style="margin-top:14px"><summary>Дополнительно: техника, восстановление и заметки</summary><div class="formgrid" style="margin-top:12px"><div class="field"><label for="technique">Качество техники</label><select id="technique"><option value="0">Не оценивал</option><option value="1">Нужно улучшить</option><option value="2">Стабильно</option><option value="3">Чистое исполнение</option></select></div><div class="field"><label for="recovery">Состояние / восстановление</label><select id="recovery"><option value="0">Не отмечал</option><option value="1">Плохое</option><option value="2">Среднее</option><option value="3">Хорошее</option></select></div><div class="field full"><label for="notes">Заметки к тренировке</label><textarea id="notes" placeholder="Общее самочувствие, что получилось, что исправить"></textarea></div></div></details>
 <label class="check"><input id="completed" type="checkbox" checked> Тренировка завершена</label><div class="actions"><button class="btn primary" type="button" id="launchWorkoutBtn">Начать тренировку</button><button class="btn" type="submit">Сохранить тренировку</button><button class="btn" type="reset">Очистить</button></div></form></div></div></section>
 <section id="profile" class="page"><div class="grid">
@@ -477,7 +608,14 @@ button.btn,.nav button{display:inline-flex;align-items:center;justify-content:ce
 
 <div id="memberProfileModal" class="member-profile-page" style="display:none" role="dialog" aria-modal="true" aria-labelledby="memberProfileTitle"><div class="member-profile-shell"><div class="member-page-top"><button type="button" class="btn" id="memberProfileClose">← Назад</button></div><h2 id="memberProfileTitle">Профиль игрока</h2><div id="memberProfileContent"></div></div></div>
 <div id="communitySubpage" class="member-profile-page" style="display:none" role="dialog" aria-modal="true"><div class="member-profile-shell"><div class="member-page-top"><button type="button" class="btn" id="communitySubpageBack">← Назад</button><span class="eyebrow" id="communitySubpageEyebrow">THE GREAT HALL</span></div><h2 id="communitySubpageTitle"></h2><div id="communitySubpageContent"></div></div></div>
-</main><div class="footer">VALHALLA 3.0 · DISCIPLINE · STRENGTH · HONOUR</div></div><div class="toast" id="toast"></div>
+</main>
+<nav class="home-bottom-nav" aria-label="Быстрая навигация">
+     <button class="active" type="button" onclick="showPage('home')" aria-label="Главная"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7v9.2a1.3 1.3 0 0 1-1.3 1.3h-4.6v-6.2h-5.2V21H4.8a1.3 1.3 0 0 1-1.3-1.3z"/></svg></span><small>Главная</small></button>
+     <button type="button" onclick="showPage('training')" aria-label="Тренировки"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8v8M2.8 10v4M19 8v8m2.2-6v4M5 12h14M8 5l8 14"/></svg></span><small>Тренировки</small></button>
+     <button type="button" onclick="showPage('development')" aria-label="Прогресс"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5 9 13l3.3 2.8L20 7.5M14.5 7.5H20v5.5"/><path d="M4 21h16"/></svg></span><small>Прогресс</small></button>
+     <button type="button" onclick="showPage('community')" aria-label="Сообщество"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3.5 19c.4-3.2 2.3-5 5.5-5s5.1 1.8 5.5 5M14 14.5c3.7-.7 6 1 6.5 4.5"/></svg></span><small>Сообщество</small></button>
+     <button type="button" onclick="showPage('profile')" aria-label="Профиль"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.6-4.1 3.1-6.2 7.5-6.2s6.9 2.1 7.5 6.2"/></svg></span><small>Профиль</small></button>
+   </nav><div class="footer">VALHALLA 3.0 · DISCIPLINE · STRENGTH · HONOUR</div></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_PROJECT_ID='njtdntewgmekrziewddh'; // фиксированный ID проекта — не менять
@@ -496,7 +634,7 @@ const RANKS=[
 {id:'KONUNGR',title:'Конунг',desc:'Сила, техника и последовательность стали системой.',xp:1500,sessions:50,tech:15,recovery:20,weight:0,kind:0,trial:'50 тренировок, 15 технических сессий и 20 отметок восстановления.'},
 {id:'EINHERJAR',title:'Воин Вальхаллы',desc:'Высшая ступень этой летописи. Продолжай совершенствовать мастерство.',xp:2600,sessions:80,tech:25,recovery:35,weight:0,kind:0,trial:'80 тренировок, 25 технических сессий и 35 отметок восстановления.'}
 ];
-function sessionXP(x){return x.completed?10+(x.kind==='Техника'?1:0)+(Number(x.technique)===3?1:0)+(Number(x.recovery)>=2?1:0)+(Number(x.sets)>=3?1:0):0}let state=load();if((state.version||0)<3){state.entries=state.entries.map(x=>({...x,xp:sessionXP(x)}));state.version=3}state.entries=state.entries.map(x=>({...x,exercises:Array.isArray(x.exercises)?x.exercises:undefined}));state.profile=state.profile||{};state.measurements=Array.isArray(state.measurements)?state.measurements:[];state.records=Array.isArray(state.records)?state.records:[];state.recovery=Array.isArray(state.recovery)?state.recovery:[];state.schedule=Array.isArray(state.schedule)?state.schedule:[];state.achievements=Array.isArray(state.achievements)?state.achievements:[];save();function fresh(){return{version:7,entries:[],profile:{},measurements:[],records:[],recovery:[],schedule:[],achievements:[],created:new Date().toISOString()}}function storageKey(){return currentUser?KEY+'_user_'+currentUser.id:KEY}function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.entries))return x;if(x&&Array.isArray(x.sessions))return{version:2,entries:x.sessions.map(s=>({...s,completed:s.completed!==false}))};}catch(e){}return fresh()}function save(){state.version=7;state.profile=state.profile||{};state.measurements=state.measurements||[];state.records=state.records||[];state.recovery=state.recovery||[];state.schedule=state.schedule||[];state.achievements=state.achievements||[];const ownerId=currentUser?.id||null;const snapshot=JSON.parse(JSON.stringify(state));try{localStorage.setItem(storageKey(),JSON.stringify(snapshot))}catch(e){}if(ownerId&&supabaseClient){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(async()=>{if(!currentUser||currentUser.id!==ownerId)return;const {error}=await supabaseClient.from('valhalla_data').upsert({user_id:ownerId,data:snapshot,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)authMessage('Ошибка облачного сохранения: '+error.message);else if(currentUser?.id===ownerId)setCloudStatus('CLOUD','Облако синхронизировано');},700)}}function el(id){return document.getElementById(id)}function authMessage(s){let n=el('authMessage');if(n)n.textContent=s}function setCloudStatus(tag,status){el('cloudBadge').textContent=tag;el('authHint').textContent=status}function toast(s){let t=el('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.querySelectorAll('.home-bottom-nav button').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')===`showPage('${id}')`));document.body.classList.remove('menu-open');window.scrollTo({top:0,behavior:'smooth'});if(id==='profile')renderProfile();if(id==='history'){renderHistory();renderAnalytics()}if(id==='achievements')renderAchievements();if(id==='academy')renderAcademy();if(id==='training')renderSchedule()}document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));el('menuToggle').addEventListener('click',()=>document.body.classList.add('menu-open'));el('menuClose').addEventListener('click',()=>document.body.classList.remove('menu-open'));el('menuShade').addEventListener('click',()=>document.body.classList.remove('menu-open'));/* account button handled by compact account popover enhancement below */
+function sessionXP(x){return x.completed?10+(x.kind==='Техника'?1:0)+(Number(x.technique)===3?1:0)+(Number(x.recovery)>=2?1:0)+(Number(x.sets)>=3?1:0):0}let state=load();if((state.version||0)<3){state.entries=state.entries.map(x=>({...x,xp:sessionXP(x)}));state.version=3}state.entries=state.entries.map(x=>({...x,exercises:Array.isArray(x.exercises)?x.exercises:undefined}));state.profile=state.profile||{};state.measurements=Array.isArray(state.measurements)?state.measurements:[];state.records=Array.isArray(state.records)?state.records:[];state.recovery=Array.isArray(state.recovery)?state.recovery:[];state.schedule=Array.isArray(state.schedule)?state.schedule:[];state.achievements=Array.isArray(state.achievements)?state.achievements:[];save();function fresh(){return{version:7,entries:[],profile:{},measurements:[],records:[],recovery:[],schedule:[],achievements:[],created:new Date().toISOString()}}function storageKey(){return currentUser?KEY+'_user_'+currentUser.id:KEY}function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.entries))return x;if(x&&Array.isArray(x.sessions))return{version:2,entries:x.sessions.map(s=>({...s,completed:s.completed!==false}))};}catch(e){}return fresh()}function save(){state.version=7;state.profile=state.profile||{};state.measurements=state.measurements||[];state.records=state.records||[];state.recovery=state.recovery||[];state.schedule=state.schedule||[];state.achievements=state.achievements||[];const ownerId=currentUser?.id||null;const snapshot=JSON.parse(JSON.stringify(state));try{localStorage.setItem(storageKey(),JSON.stringify(snapshot))}catch(e){}if(ownerId&&supabaseClient){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(async()=>{if(!currentUser||currentUser.id!==ownerId)return;const {error}=await supabaseClient.from('valhalla_data').upsert({user_id:ownerId,data:snapshot,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)authMessage('Ошибка облачного сохранения: '+error.message);else if(currentUser?.id===ownerId)setCloudStatus('CLOUD','Облако синхронизировано');},700)}}function el(id){return document.getElementById(id)}function authMessage(s){let n=el('authMessage');if(n)n.textContent=s}function setCloudStatus(tag,status){el('cloudBadge').textContent=tag;el('authHint').textContent=status}function toast(s){let t=el('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.querySelectorAll('.home-bottom-nav button').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')===`showPage('${id}')`));document.body.classList.remove('menu-open');window.scrollTo({top:0,behavior:'auto'});if(id==='profile')renderProfile();if(id==='history'){renderHistory();renderAnalytics()}if(id==='achievements')renderAchievements();if(id==='academy')renderAcademy();if(id==='training')renderSchedule()}document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));el('menuToggle').addEventListener('click',()=>document.body.classList.add('menu-open'));el('menuClose').addEventListener('click',()=>document.body.classList.remove('menu-open'));el('menuShade').addEventListener('click',()=>document.body.classList.remove('menu-open'));/* account button handled by compact account popover enhancement below */
 // Edge swipe opens the drawer; reverse swipe closes it. Ignore gestures that begin away from the screen edge.
 let edgeStart=null;document.addEventListener('touchstart',e=>{if(e.touches.length===1)edgeStart={x:e.touches[0].clientX,y:e.touches[0].clientY,open:document.body.classList.contains('menu-open')}},{passive:true});document.addEventListener('touchend',e=>{if(!edgeStart||!e.changedTouches.length)return;let t=e.changedTouches[0],dx=t.clientX-edgeStart.x,dy=Math.abs(t.clientY-edgeStart.y);if(dy<70){if(!edgeStart.open&&edgeStart.x<24&&dx>70)document.body.classList.add('menu-open');else if(edgeStart.open&&dx< -70)document.body.classList.remove('menu-open')}edgeStart=null},{passive:true});
 function completed(){return state.entries.filter(x=>x.completed)}function metrics(){let a=completed();return{sessions:a.length,xp:a.reduce((n,x)=>n+(x.xp||0),0),tech:a.filter(x=>x.kind==='Техника'||Number(x.technique)>=2).length,recovery:a.filter(x=>Number(x.recovery)>=2).length,best:a.reduce((m,x)=>Math.max(m,Number(x.weight)||0),0),recent:a.filter(x=>(Date.now()-new Date(x.date+'T12:00:00').getTime())<=30*864e5).length,volume:a.reduce((n,x)=>n+(Array.isArray(x.exercises)?x.exercises.reduce((sum,ex)=>sum+(ex.sets||[]).reduce((v,z)=>v+(Number(z.weight)||0)*(Number(z.reps)||0),0),0):(Number(x.weight)||0)*(Number(x.sets)||0)*(Number(x.reps)||0)),0)}}
@@ -659,13 +797,14 @@ window.VALHALLA_CORE={getState:()=>state,save:()=>save(),getUser:()=>currentUser
  $('communityPlayerCount').textContent=p.length;$('communityClanCount').textContent=c.length;$('communityFriendCount').textContent=f.length;
  $('communityClanInvites').innerHTML=cinv.length?'<div class="eyebrow">ПРИГЛАШЕНИЯ В КЛАН</div>'+cinv.map(x=>{const cl=c.find(z=>z.id===x.clan_id);return row(cl?.name||'Клан', 'Приглашение от лидера клана', `<button class="btn primary" data-clan-invite-accept="${x.id}">Принять</button><button class="btn" data-clan-invite-decline="${x.id}">Отклонить</button>`)}).join(''):'';
  $('communityFriendRequests').innerHTML=inc.length?'<div class="eyebrow">ВХОДЯЩИЕ ЗАЯВКИ</div>'+inc.map(x=>{const q=byId(x.requester_id);return row(q?.display_name||'Воин',`${q?.rank_title||'Начинающий'} · ${q?.xp||0} XP`,`<button class="btn primary" data-friend-accept="${x.id}">Принять</button><button class="btn" data-friend-decline="${x.id}">Отклонить</button>`,x.requester_id)}).join(''):empty('Новых заявок в друзья нет.');
- const accepted=f.map(rel=>({rel,profile:byId(rel.requester_id===currentUser.id?rel.addressee_id:rel.requester_id)})).filter(x=>x.profile);/* Friends are rendered in the dedicated friends lobby; the old inline container was removed. */
+ const accepted=f.map(rel=>({rel,profile:byId(rel.requester_id===currentUser.id?rel.addressee_id:rel.requester_id)})).filter(x=>x.profile);$('communityFriends').innerHTML='';
  $('communityFriendsBadge').textContent=(inc.length+out.length)||'';
  myClan=mem[0]||null;const inviteClanId=new URLSearchParams(location.search).get('clan');if(inviteClanId&&!myClan){const invitedClan=c.find(x=>x.id===inviteClanId);if(invitedClan?.is_open&&confirm(`Вступить в открытый клан «${invitedClan.name}»?`)){const {error:joinInviteError}=await db().from('valhalla_clan_members').insert({clan_id:inviteClanId,user_id:currentUser.id,role:'member'});if(joinInviteError)throw joinInviteError;const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete('clan');history.replaceState(history.state,'',cleanUrl.toString());status('Ты вступил в клан по ссылке.');return await loadCommunity()}else if(invitedClan&&!invitedClan.is_open){status('Этот клан закрытый. Для вступления дождись персонального приглашения.')}}const ownClan=myClan?c.find(x=>x.id===myClan.clan_id):null;$('communityMyClan').innerHTML=ownClan?row(ownClan.name,`${myClan.role==='leader'?'Лидер':myClan.role==='officer'?'Офицер':'Участник'} · ${ownClan.is_open?'Открытый':'Закрытый'} клан`,`${ownClan.is_open?`<button class="btn" data-clan-open="${ownClan.id}">Скопировать ссылку</button>`:''}<button class="btn" data-clan-leave="${ownClan.id}">Покинуть</button>`):empty('Ты пока не состоишь в клане. Найди открытый или создай свой.');
 
  $('communityChallenges').innerHTML=chs.length?chs.map(x=>{const done=joined.has(x.id),progress=joined.get(x.id)||0;return row(x.title,`${x.metric==='sessions'?'Тренировки':x.metric==='tech'?'Технические сессии':'XP'} · ${done?`твой прогресс ${progress}/${x.target}`:`цель ${x.target}`} · до ${new Date(x.ends_at).toLocaleDateString()}`,done?'<span class="tag">УЧАСТВУЕШЬ</span>':`<button class="btn primary" data-challenge-join="${x.id}">Участвовать</button>`)}).join(''):empty('Активных испытаний пока нет. Создай первое.');
  status(`Онлайн-зал обновлён · ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`);
  }catch(e){status('Ошибка загрузки сообщества: '+(e.message||String(e))+' · Проверь SQL-миграцию и политики доступа.')}finally{busy=false}}
+ window.valhallaRefreshCommunity=loadCommunity;
  async function act(promise,success){const {error}=await promise;if(error)throw error;msg(success);await loadCommunity();if(document.getElementById('communitySubpage')?.style.display==='block'&&window.valhallaShowFriends)await window.valhallaShowFriends()}
  $('communitySearchBtn').addEventListener('click',async()=>{
   if(!needLogin())return;
@@ -903,84 +1042,187 @@ window.VALHALLA_CORE={getState:()=>state,save:()=>save(),getUser:()=>currentUser
 .profile-viewer .athlete-identity-card,.member-profile-page .athlete-identity-card{width:100%;box-sizing:border-box;}
 @media(max-width:480px){.athlete-profile-main{padding:20px!important}.member-profile-page .member-profile-shell{padding:22px 18px!important}.member-profile-page .dossier-section{margin-top:18px!important}}
 </style>
-</body></html>
 
-
-<!-- VALHALLA navigation repair: profile and community sections open dedicated lobbies. -->
-<style id="valhalla-lobby-navigation-fix">
-#profile .profile-lobby-head,#community .community-lobby-head{margin:0 0 14px;padding:18px;border:1px solid rgba(191,163,111,.32);border-radius:13px;background:linear-gradient(135deg,#172426,#10191b)}
-#profile .profile-lobby-head h2,#community .community-lobby-head h2{margin:0 0 6px;font:700 clamp(25px,5vw,32px) Georgia,serif;color:#ead9b5}
-#profile .profile-lobby-head p,#community .community-lobby-head p{margin:0;color:#aeb8b4;font-size:14px;line-height:1.5}
-#profile .profile-lobby-grid,#community .community-lobby-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px;min-width:0}
-#profile .profile-lobby-tile,#community .community-lobby-tile{display:flex;align-items:center;gap:11px;min-width:0;width:100%;min-height:76px;padding:12px;border:1px solid #465452;border-radius:12px;background:linear-gradient(145deg,#1b292a,#111a1c);color:#ead9b5;text-align:left;cursor:pointer;font:inherit}
-#profile .profile-lobby-tile:active,#community .community-lobby-tile:active{border-color:#c4a36a;background:#26302d}
-#profile .profile-lobby-icon,#community .community-lobby-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid #96794d;border-radius:10px;color:#d9b978;font:20px Georgia,serif}
-#profile .profile-lobby-copy,#community .community-lobby-copy{display:grid;gap:4px;min-width:0}
-#profile .profile-lobby-copy strong,#community .community-lobby-copy strong{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
-#profile .profile-lobby-copy small,#community .community-lobby-copy small{font-size:11px;color:#aeb8b4;line-height:1.35}
-#profile .profile-lobby-panel,#community .community-lobby-panel{min-width:0;width:100%}
-#profile .profile-lobby-panel[hidden],#community .community-lobby-panel[hidden]{display:none!important}
-#profile .profile-lobby-panel>.card{width:100%;min-width:0}
-#profile .profile-lobby-back,#community .community-lobby-back{margin:0 0 12px;min-height:38px;padding:8px 13px}
-#profile .profile-lobby-grid>*{box-sizing:border-box}
-#profile .grid{display:block;min-width:0}
-#profile .grid>.card{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
-#community .community-grid{display:none!important}
-#community .community-lobby-grid{margin-top:18px}
-#community .community-hero{padding:18px}
-#community .community-shortcuts{margin-top:14px}
-@media(max-width:420px){#profile .profile-lobby-grid,#community .community-lobby-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#profile .profile-lobby-tile,#community .community-lobby-tile{min-height:72px;padding:9px;gap:8px}#profile .profile-lobby-icon,#community .community-lobby-icon{flex-basis:32px;width:32px;height:32px;font-size:17px}#profile .profile-lobby-copy strong,#community .community-lobby-copy strong{font-size:12px}#profile .profile-lobby-copy small,#community .community-lobby-copy small{font-size:10px}}
+<style id="valhalla-mobile-page-offset-final">
+/* Final mobile alignment: lift the profile and community sections to the shared header rhythm.
+   The measured visual gap is about 130 CSS px on the target iPhone viewport. */
+@media (max-width: 720px) {
+  #profile.page.active,
+  #community.page.active {
+    margin-top: -130px !important;
+  }
+}
 </style>
-<script id="valhalla-lobby-navigation-fix-script">
-(()=>{
- const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
- // Athlete profile: show a compact section lobby first; each tool opens its own focused panel.
- const profile=document.getElementById('profile'),profileGrid=profile?.querySelector(':scope > .grid');
- if(profileGrid&&!profileGrid.dataset.lobbyReady){
-  profileGrid.dataset.lobbyReady='1';
-  const cards=[...profileGrid.children].filter(n=>n.classList.contains('card'));
-  const definitions=[
-   {title:'Досье атлета',desc:'Личные данные и спортивная цель',icon:'ᛟ'},
-   {title:'Антропометрия',desc:'Измерения тела и динамика',icon:'ᚦ'},
-   {title:'Силовые показатели',desc:'Личные результаты и рекорды',icon:'ᛉ'},
-   {title:'Восстановление',desc:'Сон, усталость и самочувствие',icon:'ᛃ'}
-  ];
-  const head=make('div','profile-lobby-head');head.append(make('h2','', 'Профиль атлета'),make('p','', 'Выбери нужный раздел. Подробные формы открываются отдельно.'));
-  const menu=make('div','profile-lobby-grid');menu.setAttribute('aria-label','Разделы профиля');
-  const panel=make('div','profile-lobby-panel');panel.hidden=true;
-  const back=make('button','btn profile-lobby-back','← Все разделы');back.type='button';
-  const body=make('div','');panel.append(back,body);
-  cards.forEach((card,i)=>{
-   const d=definitions[i]||{title:`Раздел ${i+1}`,desc:'Открыть раздел',icon:'ᚱ'};
-   const tile=make('button','profile-lobby-tile');tile.type='button';tile.append(make('span','profile-lobby-icon',d.icon));
-   const copy=make('span','profile-lobby-copy');copy.append(make('strong','',d.title),make('small','',d.desc));tile.append(copy);
-   tile.addEventListener('click',()=>{body.replaceChildren(card);head.hidden=true;menu.hidden=true;panel.hidden=false;window.scrollTo({top:0,behavior:'smooth'});});menu.append(tile);
-  });
-  back.addEventListener('click',()=>{panel.hidden=true;head.hidden=false;menu.hidden=false;window.scrollTo({top:0,behavior:'smooth'});});
-  profileGrid.replaceChildren(head,menu,panel);
+
+
+<style id="valhalla-pull-refresh-style">
+#valhallaPullRefresh{position:fixed;z-index:9998;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translate(-50%,-150%);opacity:0;display:flex;align-items:center;gap:9px;padding:10px 16px;border:1px solid rgba(201,164,95,.55);border-radius:999px;background:rgba(13,22,23,.96);color:#e4c47d;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 8px 28px #0008;transition:transform .18s ease,opacity .18s ease;pointer-events:none;white-space:nowrap}
+#valhallaPullRefresh.visible{transform:translate(-50%,0);opacity:1}#valhallaPullRefresh .vr-spinner{width:13px;height:13px;border:2px solid rgba(228,196,125,.25);border-top-color:#e4c47d;border-radius:50%;display:none}#valhallaPullRefresh.loading .vr-spinner{display:block;animation:vrspin .7s linear infinite}#valhallaPullRefresh.loading .vr-arrow{display:none}@keyframes vrspin{to{transform:rotate(360deg)}}
+</style>
+<div id="valhallaPullRefresh" aria-live="polite"><span class="vr-arrow">↓</span><span class="vr-spinner"></span><span class="vr-label">Потяни, чтобы обновить</span></div>
+<script id="valhalla-quick-start-pull-refresh">
+(function(){
+ const indicator=document.getElementById('valhallaPullRefresh');
+ let startY=0, tracking=false, distance=0, refreshing=false;
+ const threshold=76;
+ window.beginHomeWorkout=function(){
+   if(typeof window.showPage==='function')window.showPage('training');
+   const form=document.getElementById('trainingForm');
+   if(form){setTimeout(()=>{form.scrollIntoView({behavior:'smooth',block:'start'});const first=form.querySelector('#date');if(first)first.focus({preventScroll:true});},80)}
+   if(typeof window.toast==='function')window.toast('Настрой упражнения и подходы, затем запусти сессию.');
+ };
+ async function repaintCurrentPage(){
+   if(typeof window.render==='function')window.render();
+   const id=document.querySelector('.page.active')?.id||'home';
+   if(id==='profile'){if(typeof window.renderProfile==='function')window.renderProfile();if(typeof window.renderProfileView==='function')window.renderProfileView()}
+   if(id==='training'){if(typeof window.renderSchedule==='function')window.renderSchedule();if(typeof window.renderGameHub==='function')window.renderGameHub()}
+   if(id==='history'){if(typeof window.renderHistory==='function')window.renderHistory();if(typeof window.renderAnalytics==='function')window.renderAnalytics()}
+   if(id==='achievements'&&typeof window.renderAchievements==='function')window.renderAchievements();
+   if(id==='academy'&&typeof window.renderAcademy==='function')window.renderAcademy();
+   if(id==='ranks'&&typeof window.renderDedicatedRanks==='function')window.renderDedicatedRanks();
+   if(id==='community'&&typeof window.valhallaRefreshCommunity==='function'){await window.valhallaRefreshCommunity()}
+
  }
- // Community: the hero is the hub. Search, clans, creation and challenges are separate destinations.
- const community=document.getElementById('community'),hero=community?.querySelector('.community-hero'),communityGrid=community?.querySelector('.community-grid');
- if(hero&&communityGrid&&!hero.dataset.lobbyReady){
-  hero.dataset.lobbyReady='1';
-  const cards=[...communityGrid.children].filter(n=>n.classList.contains('card'));
-  const defs=[
-   {title:'Найти воинов',desc:'Поиск спортсменов',icon:'ᛟ'},
-   {title:'Кланы',desc:'Найти и просмотреть кланы',icon:'ᚦ'},
-   {title:'Создать клан',desc:'Открыть собственный клан',icon:'ᛉ'},
-   {title:'Испытания',desc:'Цели и совместные вызовы',icon:'ᚱ'}
-  ];
-  const menu=make('div','community-lobby-grid');menu.setAttribute('aria-label','Разделы сообщества');
-  const panel=make('div','community-lobby-panel');panel.hidden=true;
-  const back=make('button','btn community-lobby-back','← Сообщество');back.type='button';
-  const body=make('div','');panel.append(back,body);
-  defs.forEach((d,i)=>{
-   const tile=make('button','community-lobby-tile');tile.type='button';tile.append(make('span','community-lobby-icon',d.icon));
-   const copy=make('span','community-lobby-copy');copy.append(make('strong','',d.title),make('small','',d.desc));tile.append(copy);
-   tile.addEventListener('click',()=>{if(!cards[i])return;body.replaceChildren(cards[i]);menu.hidden=true;panel.hidden=false;window.scrollTo({top:0,behavior:'smooth'});});menu.append(tile);
-  });
-  back.addEventListener('click',()=>{panel.hidden=true;menu.hidden=false;window.scrollTo({top:0,behavior:'smooth'});});
-  hero.append(menu);communityGrid.after(panel);
- }
+ function setPullState(y){distance=Math.max(0,Math.min(y,threshold+20));indicator.classList.toggle('visible',distance>8);indicator.style.transform=`translate(-50%,${Math.min(0,-150+distance/threshold*150)}%)`;const label=indicator.querySelector('.vr-label');if(label)label.textContent=distance>=threshold?'Отпусти, чтобы обновить':'Потяни, чтобы обновить'}
+ document.addEventListener('touchstart',e=>{
+   if(e.touches.length!==1||refreshing||window.scrollY>2||document.body.classList.contains('menu-open')||document.getElementById('activeWorkoutModal')?.classList.contains('open')){tracking=false;return}
+   const target=e.target;if(target.closest('input,textarea,select,button,[contenteditable="true"]')){tracking=false;return}
+   startY=e.touches[0].clientY;tracking=startY<150;distance=0;
+ },{passive:true});
+ document.addEventListener('touchmove',e=>{
+   if(!tracking||refreshing||!e.touches.length)return;
+   const dy=e.touches[0].clientY-startY;if(dy<=0){setPullState(0);return}
+   setPullState(Math.min(threshold+20,dy*.62));
+ },{passive:true});
+ document.addEventListener('touchend',async()=>{
+   if(!tracking)return;tracking=false;
+   if(distance>=threshold&&!refreshing){
+     refreshing=true;indicator.classList.add('visible','loading');indicator.style.transform='translate(-50%,0)';indicator.querySelector('.vr-label').textContent='Обновляем страницу…';
+     try{await repaintCurrentPage();await new Promise(resolve=>setTimeout(resolve,450));indicator.querySelector('.vr-label').textContent='Обновлено';}
+     catch(err){indicator.querySelector('.vr-label').textContent='Не удалось обновить';}
+     await new Promise(resolve=>setTimeout(resolve,550));
+     refreshing=false;indicator.classList.remove('visible','loading');indicator.style.transform='translate(-50%,-150%)';distance=0;
+   }else{indicator.classList.remove('visible');indicator.style.transform='translate(-50%,-150%)';distance=0;}
+ },{passive:true});
+ document.addEventListener('touchcancel',()=>{tracking=false;distance=0;indicator.classList.remove('visible');indicator.style.transform='translate(-50%,-150%)'},{passive:true});
 })();
 </script>
+
+<style id="valhalla-workout-form-polish-20261222">
+/* VALHALLA workout composer: compact, aligned and distinctive without changing training data logic. */
+.workout-card{box-sizing:border-box;overflow:hidden;border:1px solid rgba(201,164,95,.48);border-radius:18px;background:radial-gradient(ellipse at 100% 0%,rgba(201,164,95,.10),transparent 42%),linear-gradient(145deg,#1a2526 0%,#11191b 72%);padding:clamp(16px,3vw,24px);box-shadow:0 14px 34px rgba(0,0,0,.18)}
+.workout-card *{box-sizing:border-box}
+.workout-card>h2{font-size:clamp(27px,5vw,34px);line-height:1.12;margin:8px 0 9px;color:#eee2c6}
+.workout-card>p.muted{max-width:620px;line-height:1.55;margin:0 0 18px}
+.workout-form-banner{display:flex;align-items:center;gap:12px;margin:4px 0 17px;padding:12px 13px;border:1px solid rgba(201,164,95,.24);border-radius:13px;background:linear-gradient(110deg,rgba(201,164,95,.11),rgba(12,19,20,.32))}
+.workout-form-index{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(201,164,95,.55);border-radius:11px;color:#e0bd78;font:700 17px Georgia,serif}
+.workout-form-banner .eyebrow{font-size:10px;letter-spacing:.15em}
+.workout-form-banner p{margin:4px 0 0;color:#b6bcb6;font-size:12px;line-height:1.4}
+.workout-form-rune{margin-left:auto;color:rgba(218,185,117,.75);font:30px Georgia,serif}
+.workout-setup{padding:14px;border:1px solid rgba(201,164,95,.25);border-radius:14px;background:rgba(8,14,15,.38)}
+.workout-setup-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;color:#d6b875;font-size:10px;letter-spacing:.14em;font-weight:700}
+.workout-setup-heading span:last-child{color:#89958f;font-size:9px;white-space:nowrap}
+.workout-setup-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px}
+.workout-card .workout-setup .field{min-width:0;width:100%;max-width:100%;}
+.workout-card .workout-setup input#date,.workout-card .workout-setup select#kind{display:block;width:100%;min-width:0;max-width:100%;height:47px;margin:0;padding:0 11px;border:1px solid #46514d;border-radius:10px;background:#0b1112;color:#eee9dc;font-size:15px;line-height:normal;box-sizing:border-box;text-align:left;}
+.workout-card .workout-setup input#date{-webkit-appearance:none;appearance:none;}
+.workout-card .workout-setup input#date::-webkit-date-and-time-value{text-align:left;margin:0;}
+.workout-card .workout-setup input#date::-webkit-calendar-picker-indicator{opacity:.72;margin-left:5px;}
+.workout-card .workout-setup .field label{margin:0 0 2px 2px;color:#aeb8b2;font-size:12px;}
+.workout-exercises-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:21px 0 10px;padding-bottom:9px;border-bottom:1px solid rgba(201,164,95,.22)}
+.workout-exercises-heading>div{display:flex;align-items:center;gap:9px;min-width:0}
+.workout-exercises-heading h3{margin:0;color:#e9dcc0;font-size:22px}
+.workout-step-number{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:8px;background:rgba(201,164,95,.14);border:1px solid rgba(201,164,95,.35);color:#d9b976;font:700 12px Georgia,serif}
+.workout-exercises-heading>span{color:#89958f;font-size:9px;letter-spacing:.14em;white-space:nowrap}
+.workout-card .measure-row{margin-top:12px!important;align-items:stretch;gap:10px;flex-wrap:wrap}
+.workout-card .measure-row .actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.workout-card .measure-row .actions .btn{min-width:0;width:100%;min-height:46px;padding:9px 10px;border-radius:10px;white-space:normal;line-height:1.25}
+.workout-card #exerciseBuilder{display:grid;gap:10px}
+.workout-card .exercise-card{border-radius:13px;padding:13px;background:linear-gradient(145deg,rgba(28,39,40,.95),rgba(12,18,19,.95));}
+.workout-card #trainingForm>.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.workout-card #trainingForm>.actions .btn{min-height:46px;border-radius:10px;}
+.workout-card #trainingForm>.actions .btn.primary{grid-column:1/-1;}
+@media(max-width:620px){
+ .workout-card{padding:14px;border-radius:16px}
+ .workout-setup{padding:12px}
+ .workout-setup-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .workout-card .workout-setup input#date,.workout-card .workout-setup select#kind{height:45px;font-size:15px;padding-left:11px;padding-right:9px}
+ .workout-form-banner{padding:10px;gap:9px}
+ .workout-form-rune{font-size:25px}
+ .workout-card .measure-row .actions{grid-template-columns:1fr 1fr}
+}
+@media(max-width:390px){.workout-card .measure-row .actions{grid-template-columns:1fr}.workout-card #trainingForm>.actions{grid-template-columns:1fr}.workout-card #trainingForm>.actions .btn.primary{grid-column:auto}}
+</style>
+
+
+
+<style id="valhalla-mobile-input-typography-and-safe-bottom-20261222">
+/* Unified premium typography for editable controls across every section. */
+input, select, textarea,
+input::placeholder, textarea::placeholder {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-kerning: normal;
+}
+input, select, textarea {
+  font-size: 15px;
+  letter-spacing: .015em;
+}
+input::placeholder, textarea::placeholder {
+  color: #87918d;
+  opacity: 1;
+  font-style: italic;
+}
+/* iOS date control: stable height, left aligned value and no overflow. */
+#trainingForm #date,
+.workout-card .workout-setup input#date {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  text-align: left !important;
+  line-height: 48px !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 15px !important;
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+#trainingForm #date::-webkit-date-and-time-value,
+.workout-card .workout-setup input#date::-webkit-date-and-time-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 1.5em;
+  margin: 0;
+  text-align: left !important;
+}
+#trainingForm #date::-webkit-calendar-picker-indicator,
+.workout-card .workout-setup input#date::-webkit-calendar-picker-indicator {
+  margin: 0 0 0 8px;
+  opacity: .72;
+}
+/* Keep every page's final content clear of the fixed bottom navigation. */
+@media (max-width: 720px) {
+  main {
+    padding-bottom: calc(205px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  main > .page,
+  main > .page.active {
+    padding-bottom: 8px !important;
+    scroll-margin-bottom: calc(205px + env(safe-area-inset-bottom, 0px));
+  }
+  .home-dashboard {
+    padding-bottom: 8px !important;
+  }
+  .home-bottom-nav {
+    bottom: 0 !important;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+</style>
+
+</body></html>
