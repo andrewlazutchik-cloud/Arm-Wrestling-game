@@ -467,6 +467,63 @@ body:not(.is-logged-in) #welcomeAuth .auth-card {
 }
 </style>
 
+
+<style id="valhalla-compact-navigation-polish-2026-12-22">
+/* Compact notices: preserve the message while reducing their visual weight. */
+.notice,.home-next-trial,.game-quest,.v30-note{
+  padding:6px 8px !important;
+  font-size:11px !important;
+  line-height:1.35 !important;
+  border-radius:0 7px 7px 0 !important;
+}
+.home-next-trial{margin-top:9px !important}
+.home-next-trial p{font-size:11px !important;line-height:1.35 !important;margin:3px 0 0 !important}
+/* Reduce oversized page-intro cards without changing their content or behavior. */
+#profile .athlete-profile-main,
+#training .training-game-hub,
+#development .development-hero,
+#path .v30-hero,
+#community .community-hero,
+#academy .academy-hero{
+  padding:12px 14px !important;
+  border-radius:14px !important;
+}
+#profile .athlete-profile-main>h2,
+#training .training-game-hub h2,
+#development .development-hero h2,
+#path .v30-hero h2,
+#community .community-hero h2,
+#academy .academy-hero h2{
+  font-size:clamp(20px,5vw,25px) !important;
+  line-height:1.15 !important;
+  margin:3px 0 8px !important;
+}
+#training .training-game-hub p,
+#development .development-hero p,
+#path .v30-hero p,
+#community .community-hero p,
+#academy .academy-hero p{font-size:12px !important;line-height:1.4 !important;margin:4px 0 8px !important}
+#training .game-hub-stats{gap:7px !important}
+#training .game-hub-actions{gap:7px !important}
+/* Keep the profile dossier first; the profile tools lobby follows it. */
+#profile>.grid>.athlete-profile-main{margin-bottom:12px !important}
+#profile>.grid>.page-lobby{margin:12px 0 14px !important}
+@media(max-width:720px){
+  #profile .athlete-profile-main,
+  #training .training-game-hub,
+  #development .development-hero,
+  #path .v30-hero,
+  #community .community-hero,
+  #academy .academy-hero{padding:11px 12px !important}
+  #profile .athlete-profile-main>h2,
+  #training .training-game-hub h2,
+  #development .development-hero h2,
+  #path .v30-hero h2,
+  #community .community-hero h2,
+  #academy .academy-hero h2{font-size:21px !important}
+}
+</style>
+
 </head>
 <body>
 <section class="welcome-screen" id="welcomeScreen" aria-label="Вход в VALHALLA">
@@ -499,7 +556,7 @@ body:not(.is-logged-in) #welcomeAuth .auth-card {
   </div>
   <div class="home-primary card">
     <div class="home-primary-copy"><span class="home-kicker">ТВОЙ СЛЕДУЮЩИЙ ШАГ</span><h2>Время тренироваться</h2><p class="muted">Запиши занятие и продолжай развивать силу и технику.</p></div>
-    <button class="btn primary home-start" type="button" onclick="beginHomeWorkout()">＋ Начать тренировку</button>
+    <button class="btn primary home-start" type="button" onclick="beginHomeWorkout()">Начать тренировку</button>
     <button class="home-secondary-link" type="button" onclick="showPage('academy')">Открыть Академию <span>↗</span></button>
   </div>
   <div class="home-progress card">
@@ -534,7 +591,7 @@ body:not(.is-logged-in) #welcomeAuth .auth-card {
   <div class="dev-hero-copy"><div class="eyebrow">CHARACTER PROGRESSION · THE NORTHERN PATH</div><h2>Развитие воина</h2><p class="muted">Твой реальный путь превращается в историю персонажа. Тренируйся, фиксируй результаты и наблюдай, как меняются характеристики.</p></div>
   <div class="dev-level-mark"><span>УРОВЕНЬ</span><strong id="devLevel">01</strong><small id="devRank">Начинающий</small></div>
   <div class="dev-xp-line"><div><strong id="devXP">0 XP</strong><span id="devNextXP">До следующего ранга</span></div><div class="progress"><i id="devXPBar"></i></div></div>
-  <div class="dev-hero-actions"><button class="btn primary" type="button" onclick="showPage('training')">＋ Начать тренировку</button><button class="btn" type="button" onclick="showPage('history')">Открыть летопись</button></div>
+  <div class="dev-hero-actions"><button class="btn primary" type="button" onclick="showPage('training')">Начать тренировку</button><button class="btn" type="button" onclick="showPage('history')">Открыть летопись</button></div>
  </div>
  <div class="dev-section-head"><div><div class="eyebrow">CHARACTER ATTRIBUTES</div><h2>Четыре направления развития</h2><p class="muted">Характеристики растут только от записанных действий. Нажми на направление, чтобы увидеть правила расчёта.</p></div></div>
  <div id="devAttributes" class="dev-attributes"></div>
@@ -1259,7 +1316,7 @@ input::placeholder, textarea::placeholder {
 (()=>{
  const $=id=>document.getElementById(id);
  const configs={
-  home:{items:[['Зал испытаний','Тренировки и планы','training','ᚱ','page'],['Путь атлета','Прогресс и показатели','development','ᛉ','page'],['Великий зал','Друзья и кланы','community','ᛟ','page'],['Досье воина','Личные данные','profile','ᚦ','page']]},
+  home:{items:[['Путь атлета','Прогресс и показатели','development','ᛉ','page'],['Великий зал','Друзья и кланы','community','ᛟ','page'],['Досье воина','Личные данные','profile','ᚦ','page']]},
   training:{items:[['Новая тренировка','Упражнения и подходы','trainingForm','ᚱ'],['Расписание','План занятий','scheduleForm','ᚷ'],['Летопись','Прошлые тренировки','history','ᚲ','page'],['Аналитика','Динамика результатов','history','ᛉ','page']]},
   profile:{items:[['Досье атлета','Личные данные','profileForm','ᛟ'],['Антропометрия','Измерения тела','measureForm','ᚦ'],['Силовые показатели','Личные рекорды','recordForm','ᚴ'],['Восстановление','Сон и самочувствие','recoveryForm','ᛃ']]},
   development:{items:[['Характеристики','Направления развития','devAttributes','ᛉ'],['Испытания','Текущие цели','devQuests','ᚱ'],['Отчёт','Динамика прогресса','devReport','ᚲ'],['Летопись','Последние события','devTimeline','ᚷ']]},
@@ -1271,7 +1328,7 @@ input::placeholder, textarea::placeholder {
   data:{items:[['Экспорт','Сохранить резервную копию','exportBtn','ᛉ'],['Импорт','Загрузить архив','importFile','ᚠ'],['Сброс','Управление данными','resetBtn','⚙']]},
   community:{items:[['Поиск воинов','Найти спортсменов','communitySearch','ᛟ'],['Кланы','Сообщество и команды','communityClanSearch','ᚦ'],['Друзья','Список и заявки','communityFriendsBtn','ᚷ'],['Рейтинг','Таблица воинов','communityRankingBtn','ᛉ']]}
  };
- const placements={profile:'#profile .athlete-profile-main h2',development:'#development .development-hero',path:'#path .v30-hero',history:'#history h2',academy:'#academy .academy-hero',ranks:'#ranks .rank-hero h2',achievements:'#achievements h2',data:'#data h2',community:'#community .community-hero'};
+ const placements={profile:'#profile .athlete-profile-main',development:'#development .development-hero',path:'#path .v30-hero',history:'#history h2',academy:'#academy .academy-hero',ranks:'#ranks .rank-hero h2',achievements:'#achievements h2',data:'#data h2',community:'#community .community-hero'};
  function pageOf(el){return el?.closest('.page')}
  function getPanelTarget(id){const el=$(id);if(!el)return null;if(id==='communitySearch'||id==='communityClanSearch')return el.closest('section.card')||el.parentElement;if(id==='communityFriendsBtn'||id==='communityRankingBtn')return el.closest('.community-hero')||el.parentElement;if(id==='resetBtn')return el.closest('.card');return el.closest('.card')||el}
  function openLobby(page,panel,item){const [label,desc,target]=item;const targetEl=getPanelTarget(target);if(!targetEl)return;
