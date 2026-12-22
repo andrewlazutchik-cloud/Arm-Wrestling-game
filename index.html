@@ -1154,4 +1154,75 @@ window.VALHALLA_CORE={getState:()=>state,save:()=>save(),getUser:()=>currentUser
 @media(max-width:390px){.workout-card .measure-row .actions{grid-template-columns:1fr}.workout-card #trainingForm>.actions{grid-template-columns:1fr}.workout-card #trainingForm>.actions .btn.primary{grid-column:auto}}
 </style>
 
+
+
+<style id="valhalla-mobile-input-typography-and-safe-bottom-20261222">
+/* Unified premium typography for editable controls across every section. */
+input, select, textarea,
+input::placeholder, textarea::placeholder {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-kerning: normal;
+}
+input, select, textarea {
+  font-size: 15px;
+  letter-spacing: .015em;
+}
+input::placeholder, textarea::placeholder {
+  color: #87918d;
+  opacity: 1;
+  font-style: italic;
+}
+/* iOS date control: stable height, left aligned value and no overflow. */
+#trainingForm #date,
+.workout-card .workout-setup input#date {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  text-align: left !important;
+  line-height: 48px !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 15px !important;
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+#trainingForm #date::-webkit-date-and-time-value,
+.workout-card .workout-setup input#date::-webkit-date-and-time-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 1.5em;
+  margin: 0;
+  text-align: left !important;
+}
+#trainingForm #date::-webkit-calendar-picker-indicator,
+.workout-card .workout-setup input#date::-webkit-calendar-picker-indicator {
+  margin: 0 0 0 8px;
+  opacity: .72;
+}
+/* Keep every page's final content clear of the fixed bottom navigation. */
+@media (max-width: 720px) {
+  main {
+    padding-bottom: calc(205px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  main > .page,
+  main > .page.active {
+    padding-bottom: 8px !important;
+    scroll-margin-bottom: calc(205px + env(safe-area-inset-bottom, 0px));
+  }
+  .home-dashboard {
+    padding-bottom: 8px !important;
+  }
+  .home-bottom-nav {
+    bottom: 0 !important;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+</style>
+
 </body></html>
