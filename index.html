@@ -47,6 +47,8 @@
 .community-shortcut:active{transform:translateY(1px)}
 @media(max-width:520px){.community-shortcut{padding:8px 9px;font-size:12px;margin-left:6px}.community-shortcut span{display:inline}}
 
+
+.notifications-panel .notification-item{padding:14px;margin:10px 0;border:1px solid rgba(205,177,119,.22);border-radius:12px;background:rgba(255,255,255,.025)}.notifications-panel .notification-item.is-read{opacity:.65}.notifications-panel .notification-item p{margin:7px 0;color:var(--muted)}.notifications-panel .notification-item small{display:block;color:var(--muted);margin:6px 0 10px}.notifications-panel .notification-item a{display:inline-block;margin:8px 12px;color:var(--gold)}
 </style>
 <style>
 :root { color-scheme: dark; }
@@ -637,7 +639,7 @@ const SUPABASE_PROJECT_ID='njtdntewgmekrziewddh'; // фиксированный 
 const SUPABASE_URL=`https://${SUPABASE_PROJECT_ID}.supabase.co`;
 const SUPABASE_ANON_KEY='sb_publishable_2T8jTnFNOII5xk_E8JtDyA_5cDtcJWl';
 if(SUPABASE_PROJECT_ID!=='njtdntewgmekrziewddh'||SUPABASE_URL!=='https://njtdntewgmekrziewddh.supabase.co')throw new Error('VALHALLA: Supabase Project ID mismatch. Build stopped.');
-const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);window.supabaseClient=supabaseClient;
 let currentUser=null, cloudSaveTimer=null, authBusy=false;
 window.getValhallaCurrentUser=()=>currentUser;
 const KEY='valhalla_warrior_v1';
@@ -1329,7 +1331,32 @@ input::placeholder, textarea::placeholder {
  async function updateStatus(){const btn=document.getElementById('enablePushBtn'),off=document.getElementById('disablePushBtn');if(!btn)return;if(!getUser()){btn.disabled=true;off.disabled=true;say('Войди в аккаунт VALHALLA, чтобы настроить уведомления.');return;}if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){btn.disabled=true;off.disabled=true;say('Этот браузер не поддерживает Web Push. На iPhone открой установленную VALHALLA с экрана «Домой».');return;}try{const sub=await currentSubscription();btn.disabled=false;off.disabled=!sub;say(sub?'Уведомления подключены на этом устройстве.':'Уведомления пока не включены на этом устройстве.');}catch(e){say('Не удалось проверить подписку: '+e.message);}}
  async function enable(){try{if(!getUser())throw new Error('Сначала войди в аккаунт VALHALLA.');if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw new Error('Web Push не поддерживается этим браузером.');if(!window.isSecureContext)throw new Error('Для уведомлений требуется HTTPS.');say('Запрашиваем разрешение…');const permission=await Notification.requestPermission();if(permission!=='granted')throw new Error('Разрешение на уведомления не выдано.');const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});await navigator.serviceWorker.ready;const keyRes=await fetch(PUSH_API+'/vapid-public-key');if(!keyRes.ok)throw new Error('Сервер Push ещё не настроен (VAPID).');const {publicKey}=await keyRes.json();if(!publicKey)throw new Error('Сервер не вернул публичный ключ.');let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(publicKey)});const token=await sessionToken();await api('/subscribe',token,{...sub.toJSON(),preferences:prefs()});say('Уведомления включены. Настройки сохранены.');await updateStatus();}catch(e){say(e.message||'Не удалось включить уведомления.');}}
  async function disable(){try{const sub=await currentSubscription();if(!sub){say('На этом устройстве активной подписки нет.');await updateStatus();return;}const token=await sessionToken();await api('/unsubscribe',token,{endpoint:sub.endpoint});await sub.unsubscribe();say('Уведомления отключены на этом устройстве.');await updateStatus();}catch(e){say(e.message||'Не удалось отключить уведомления.');}}
- document.addEventListener('DOMContentLoaded',()=>{const center=document.getElementById('notificationsCenter');const open=()=>{if(!getUser()){document.getElementById('authMessage').textContent='Войди в аккаунт, чтобы открыть уведомления.';return;}center?.removeAttribute('hidden');};const close=()=>center?.setAttribute('hidden','');document.getElementById('notificationsButton')?.addEventListener('click',open);document.getElementById('closeNotifications')?.addEventListener('click',close);document.getElementById('notificationsBackdrop')?.addEventListener('click',close);document.querySelectorAll('[data-notification-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-notification-tab]').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('notificationInbox').hidden=b.dataset.notificationTab!=='inbox';document.getElementById('notificationSettings').hidden=b.dataset.notificationTab!=='settings';}));});
+ async function loadNotificationInbox(){
+  const list=document.getElementById('notificationInbox'),badge=document.getElementById('notificationBadge');
+  if(!list||!badge)return;
+  const user=getUser();
+  if(!user){list.innerHTML='<div class="empty">Войди в аккаунт, чтобы увидеть уведомления.</div>';badge.hidden=true;return;}
+  if(!window.supabaseClient){list.innerHTML='<div class="empty">Не удалось подключиться к Supabase.</div>';return;}
+  list.innerHTML='<div class="empty">Загружаем уведомления…</div>';
+  const {data,error}=await supabaseClient.from('valhalla_notifications').select('id,type,title,body,url,read_at,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
+  if(error){list.innerHTML='<div class="empty">Не удалось загрузить уведомления. Проверь, что SQL-таблица valhalla_notifications создана в Supabase.</div>';badge.hidden=true;return;}
+  const rows=Array.isArray(data)?data:[],unread=rows.filter(x=>!x.read_at).length;
+  badge.textContent=unread>99?'99+':String(unread);badge.hidden=unread===0;
+  if(!rows.length){list.innerHTML='<div class="empty">Пока нет уведомлений. Здесь будут появляться заявки в друзья, приглашения в кланы и важные обновления VALHALLA.</div>';return;}
+  list.replaceChildren();
+  rows.forEach(item=>{
+   const card=document.createElement('article');card.className='notification-item'+(item.read_at?' is-read':'');
+   const heading=document.createElement('strong');heading.textContent=item.title||'Уведомление';
+   const body=document.createElement('p');body.textContent=item.body||'';
+   const date=document.createElement('small');date.textContent=new Date(item.created_at).toLocaleString('ru-RU');
+   card.append(heading,body,date);
+   if(!item.read_at){const mark=document.createElement('button');mark.type='button';mark.className='btn';mark.textContent='Отметить прочитанным';mark.addEventListener('click',async()=>{const {error:updateError}=await supabaseClient.from('valhalla_notifications').update({read_at:new Date().toISOString()}).eq('id',item.id).eq('user_id',user.id);if(updateError){toast('Не удалось обновить уведомление');return;}await loadNotificationInbox();});card.append(mark);}
+   if(item.url&&item.url!=='/'){const link=document.createElement('a');link.href=item.url;link.textContent='Открыть';card.append(link);}
+   list.append(card);
+  });
+ }
+ document.addEventListener('DOMContentLoaded',()=>{const center=document.getElementById('notificationsCenter');const open=()=>{if(!getUser()){document.getElementById('authMessage').textContent='Войди в аккаунт, чтобы открыть уведомления.';return;}center?.removeAttribute('hidden');loadNotificationInbox();};const close=()=>center?.setAttribute('hidden','');document.getElementById('notificationsButton')?.addEventListener('click',open);document.getElementById('closeNotifications')?.addEventListener('click',close);document.getElementById('notificationsBackdrop')?.addEventListener('click',close);document.querySelectorAll('[data-notification-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-notification-tab]').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('notificationInbox').hidden=b.dataset.notificationTab!=='inbox';document.getElementById('notificationSettings').hidden=b.dataset.notificationTab!=='settings';if(b.dataset.notificationTab==='inbox')loadNotificationInbox();}));loadNotificationInbox();});
+ window.addEventListener('valhalla:auth-updated',()=>{loadNotificationInbox();});
  document.addEventListener('DOMContentLoaded',()=>{document.getElementById('enablePushBtn')?.addEventListener('click',enable);document.getElementById('disablePushBtn')?.addEventListener('click',disable);document.querySelectorAll('[data-push-pref]').forEach(x=>x.addEventListener('change',async()=>{try{const sub=await currentSubscription();if(!sub)return;const token=await sessionToken();await api('/subscribe',token,{...sub.toJSON(),preferences:prefs()});say('Настройки уведомлений сохранены.');}catch(e){say(e.message);}}));updateStatus();});
  if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{}));}
  window.addEventListener('valhalla:auth-updated',updateStatus);
