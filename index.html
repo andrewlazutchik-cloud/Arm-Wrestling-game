@@ -400,11 +400,6 @@ body:not(.is-logged-in) #welcomeAuth .auth-card {
 <style id="valhalla-home-style-rollout-2026-12-22">
 /* Match the top rhythm and visual language of the home dashboard on profile and community. */
 @media (max-width: 720px) {
-  #profile.page.active,
-  #community.page.active {
-    margin-top: -125px !important;
-    padding-top: 0 !important;
-  }
   #profile.page.active > .grid,
   #community.page.active > .community-hero {
     margin-top: 0 !important;
@@ -434,6 +429,43 @@ body:not(.is-logged-in) #welcomeAuth .auth-card {
 #profile .athlete-profile-main { padding: clamp(18px, 3vw, 25px) !important; }
 #community .community-hero { padding: clamp(18px, 3vw, 25px) !important; }
 </style>
+
+<style id="valhalla-page-top-layout-fix-2026-12-22">
+/* Root layout fix: main is a normal document flow, not a grid.
+   Hidden sections must not leave an implicit grid track or vertical gap. */
+.wrap > main {
+  display: block !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding-top: 0 !important;
+}
+.wrap > main > section.page {
+  margin: 0 !important;
+  padding-top: 0 !important;
+  min-height: 0 !important;
+}
+.wrap > main > section.page.active {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  margin-block-start: 0 !important;
+  padding-block-start: 0 !important;
+}
+#profile.page.active > .grid,
+#community.page.active > .community-hero {
+  margin-block-start: 0 !important;
+  padding-block-start: 0 !important;
+}
+@media (max-width: 720px) {
+  .wrap > main { padding-bottom: 112px !important; }
+  #profile.page.active .athlete-profile-main,
+  #community.page.active .community-hero {
+    margin-top: 0 !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <section class="welcome-screen" id="welcomeScreen" aria-label="Вход в VALHALLA">
