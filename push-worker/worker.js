@@ -153,21 +153,20 @@ export default {
     if (!result.ok) throw new Error('Could not load push subscriptions for reminders');
     const rows = await result.json();
     const now = new Date();
-    const userDataCache = new Map();
+    const scheduleCache = new Map();
 
-    // The calendar is stored in valhalla_data.data.schedule for each account.
     async function getSchedule(userId) {
-      if (userDataCache.has(userId)) return userDataCache.get(userId);
+      if (scheduleCache.has(userId)) return scheduleCache.get(userId);
       const q = `valhalla_data?user_id=eq.${encodeURIComponent(userId)}&select=data&limit=1`;
       const response = await db(q, env);
-      if (!response.ok) throw new Error(`Could not load calendar for ${userId}`);
+      if (!response.ok) throw new Error('Could not load user calendar');
       const records = await response.json();
       const schedule = Array.isArray(records?.[0]?.data?.schedule) ? records[0].data.schedule : [];
-      userDataCache.set(userId, schedule);
+      scheduleCache.set(userId, schedule);
       return schedule;
     }
 
-    function localParts(date, timezone) {
+    function getLocalParts(date, timezone) {
       const parts = new Intl.DateTimeFormat('en-CA', {
         timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',
         hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
@@ -177,10 +176,15 @@ export default {
 
     for (const row of rows) {
       const pref = row.preferences || {};
-      if (pref.reminder !== true) continue;
+      // Calendar reminders are controlled by the existing "training" preference.
+      // Daily reminders remain a separate legacy preference (reminder=true).
+      const calendarEnabled = pref.training !== false;
+      const dailyEnabled = pref.reminder === true;
+      if (!calendarEnabled && !dailyEnabled) continue;
+
       const timezone = typeof pref.timezone === 'string' && pref.timezone ? pref.timezone : 'UTC';
       let values;
-      try { values = localParts(now, timezone); } catch (_) { continue; }
+      try { values = getLocalParts(now, timezone); } catch (_) { continue; }
       const localDate = `${values.year}-${values.month}-${values.day}`;
       const localHour = Number(values.hour);
       const localMinute = Number(values.minute);
@@ -188,46 +192,60 @@ export default {
       const reminderHour = Number.isInteger(Number(pref.reminderHour)) ? Number(pref.reminderHour) : 8;
       let nextPrefs = { ...pref };
       let changed = false;
+      let subscriptionExpired = false;
 
-      // Calendar reminders: only active planned sessions; edits/deletions are read live from Supabase.
-      try {
-        const schedule = await getSchedule(row.user_id);
-        const lead = Math.min(180, Math.max(5, Number(pref.calendarLeadMinutes) || 30));
-        const sentKeys = Array.isArray(pref.sentPlanReminders) ? [...pref.sentPlanReminders] : [];
-        for (const plan of schedule) {
-          if (!plan || plan.status !== 'planned' || !/^\d{4}-\d{2}-\d{2}$/.test(String(plan.date || '')) || !/^\d{2}:\d{2}$/.test(String(plan.time || ''))) continue;
-          const [year, month, day] = plan.date.split('-').map(Number);
-          const [hour, minute] = plan.time.split(':').map(Number);
-          if (hour > 23 || minute > 59) continue;
-          const planLocalMinute = Date.UTC(year, month - 1, day, hour, minute) / 60000;
-          const minutesUntil = planLocalMinute - currentLocalMinute;
-          // Cron runs every five minutes; use a single five-minute window before the lead-time boundary.
-          if (minutesUntil > lead || minutesUntil <= lead - 5) continue;
-          const reminderKey = `${plan.id || `${plan.date}-${plan.time}`}:${plan.date}:${plan.time}`;
-          if (sentKeys.includes(reminderKey)) continue;
-          const focus = String(plan.focus || plan.kind || 'Тренировка').slice(0, 100);
-          const payload = {
-            title: 'Скоро тренировка',
-            body: `Скоро тренировка: ${focus}. VALHALLA ждёт тебя.`,
-            url: '/?push=training', tag: `valhalla-plan-${String(plan.id || plan.date).slice(0, 80)}`, category: 'reminder'
-          };
-          const status = await sendOne({ endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } }, payload, env);
-          if (status === 404 || status === 410) {
-            await db(`push_subscriptions?id=eq.${encodeURIComponent(row.id)}`, env, { method: 'DELETE' });
-            break;
-          }
-          if (status >= 200 && status < 300) {
-            sentKeys.push(reminderKey);
-            nextPrefs.sentPlanReminders = sentKeys.slice(-60);
-            changed = true;
-          }
-        }
-      } catch (_) { /* Calendar lookup or one push failure must not stop other subscriptions. */ }
-
-      // Existing daily reminder remains available at the user's selected local hour.
-      if (localHour === reminderHour && pref.lastReminderDate !== localDate) {
+      if (calendarEnabled) {
         try {
-          const payload = { title: 'Время для тренировки', body: 'Найди время для своей сегодняшней тренировки в VALHALLA.', url: '/?push=training', tag: `valhalla-training-${localDate}`, category: 'reminder' };
+          const schedule = await getSchedule(row.user_id);
+          const rawLead = Number(pref.calendarLeadMinutes);
+          const lead = Number.isFinite(rawLead) ? Math.min(180, Math.max(5, rawLead)) : 30;
+          const sentKeys = Array.isArray(pref.sentPlanReminders) ? [...pref.sentPlanReminders] : [];
+
+          for (const plan of schedule) {
+            if (!plan || plan.status !== 'planned' || !/^\d{4}-\d{2}-\d{2}$/.test(String(plan.date || '')) || !/^\d{2}:\d{2}$/.test(String(plan.time || ''))) continue;
+            const [year, month, day] = plan.date.split('-').map(Number);
+            const [hour, minute] = plan.time.split(':').map(Number);
+            if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59) continue;
+
+            // Schedule date/time are local wall-clock values in the user's timezone.
+            const planLocalMinute = Date.UTC(year, month - 1, day, hour, minute) / 60000;
+            const minutesUntil = planLocalMinute - currentLocalMinute;
+            // The cron runs every 5 minutes; this catches the configured lead-time window once.
+            if (minutesUntil > lead || minutesUntil <= lead - 5) continue;
+
+            const reminderKey = `${plan.id || `${plan.date}-${plan.time}`}:${plan.date}:${plan.time}`;
+            if (sentKeys.includes(reminderKey)) continue;
+            const focus = String(plan.focus || plan.title || plan.kind || 'Тренировка').slice(0, 100);
+            const payload = {
+              title: 'Скоро тренировка',
+              body: `Через ${lead} минут тренировка: ${focus}.`,
+              url: '/?push=training',
+              tag: `valhalla-plan-${String(plan.id || plan.date).slice(0, 80)}`,
+              category: 'training'
+            };
+            const status = await sendOne({ endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } }, payload, env);
+            if (status === 404 || status === 410) {
+              await db(`push_subscriptions?id=eq.${encodeURIComponent(row.id)}`, env, { method: 'DELETE' });
+              subscriptionExpired = true;
+              break;
+            }
+            if (status >= 200 && status < 300) {
+              sentKeys.push(reminderKey);
+              nextPrefs.sentPlanReminders = sentKeys.slice(-60);
+              changed = true;
+            }
+          }
+        } catch (_) { /* A calendar read or push failure must not stop other devices. */ }
+      }
+      if (subscriptionExpired) continue;
+
+      if (dailyEnabled && localHour === reminderHour && pref.lastReminderDate !== localDate) {
+        try {
+          const payload = {
+            title: 'Время для тренировки',
+            body: 'Найди время для своей сегодняшней тренировки в VALHALLA.',
+            url: '/?push=training', tag: `valhalla-training-${localDate}`, category: 'reminder'
+          };
           const status = await sendOne({ endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } }, payload, env);
           if (status === 404 || status === 410) {
             await db(`push_subscriptions?id=eq.${encodeURIComponent(row.id)}`, env, { method: 'DELETE' });
@@ -244,4 +262,5 @@ export default {
         });
       }
     }
-  }};
+  }
+};
