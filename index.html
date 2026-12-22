@@ -595,13 +595,15 @@ body:not(.is-logged-in) #welcomeAuth .auth-card {
   <h3>ᚱ Уведомления VALHALLA</h3>
   <p>Разреши уведомления, чтобы получать важные события, даже когда VALHALLA закрыта. На iPhone сайт должен быть добавлен на экран «Домой».</p>
   <div class="push-options">
-    <label class="push-option"><input type="checkbox" data-push-pref="training" checked> Расписание тренировок</label>
-    <label class="push-option"><input type="checkbox" data-push-pref="achievements" checked> Достижения</label>
-    <label class="push-option"><input type="checkbox" data-push-pref="rank" checked> Повышение ранга</label>
     <label class="push-option"><input type="checkbox" data-push-pref="friends" checked> Заявки в друзья</label>
-    <label class="push-option"><input type="checkbox" data-push-pref="clan" checked> Кланы и приглашения</label>
-    <label class="push-option"><input type="checkbox" data-push-pref="challenges" checked> Испытания</label>
-    <label class="push-option"><input type="checkbox" data-push-pref="season" checked> Сезоны</label>
+    <label class="push-option"><input type="checkbox" data-push-pref="clan" checked> Приглашения и заявки в клан</label>
+    <label class="push-option"><input type="checkbox" data-push-pref="reminder" checked> Ежедневное напоминание о тренировке</label>
+  </div>
+  <div class="field" style="max-width:240px;margin:10px 0 14px">
+    <label for="pushReminderTime">Время напоминания</label>
+    <select id="pushReminderTime">
+      <option value="07">07:00</option><option value="08" selected>08:00</option><option value="09">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option>
+    </select>
   </div>
   <div class="push-actions"><button class="btn primary" type="button" id="enablePushBtn">Включить уведомления</button><button class="btn" type="button" id="disablePushBtn">Отключить</button></div>
   <div class="push-state" id="pushStatus" role="status" aria-live="polite">Проверяем поддержку уведомлений…</div>
@@ -1331,19 +1333,54 @@ input::placeholder, textarea::placeholder {
  const PUSH_API='https://valhalla-push.andrewlazutchik.workers.dev';
  const statusEl=()=>document.getElementById('pushStatus');
  const say=(message)=>{const el=statusEl();if(el)el.textContent=message};
- const prefs=()=>Object.fromEntries([...document.querySelectorAll('[data-push-pref]')].map(x=>[x.dataset.pushPref,!!x.checked]));
+ const prefs=()=>({friends:!!document.querySelector('[data-push-pref="friends"]')?.checked,clan:!!document.querySelector('[data-push-pref="clan"]')?.checked,reminder:!!document.querySelector('[data-push-pref="reminder"]')?.checked,reminderHour:Number(document.getElementById('pushReminderTime')?.value||8),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'});
  const b64=(s)=>{const pad='='.repeat((4-s.length%4)%4);const raw=atob((s+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));};
  const getUser=()=>window.getValhallaCurrentUser?.()||null;
  async function sessionToken(){if(!window.supabase||!getUser())throw new Error('Сначала войди в аккаунт VALHALLA.');const {data,error}=await supabaseClient.auth.getSession();if(error||!data?.session?.access_token)throw new Error('Не удалось получить сессию аккаунта. Войди снова.');return data.session.access_token;}
  async function api(path,token,body){const r=await fetch(PUSH_API+path,{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+token},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('Ошибка сервера '+r.status));return d;}
  async function currentSubscription(){if(!('serviceWorker'in navigator)||!('PushManager'in window))return null;const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription();}
+ async function savePrefs(){const sub=await currentSubscription();if(!sub)return;const token=await sessionToken();await api('/subscribe',token,{...sub.toJSON(),preferences:prefs()});}
  async function updateStatus(){const btn=document.getElementById('enablePushBtn'),off=document.getElementById('disablePushBtn');if(!btn)return;if(!getUser()){btn.disabled=true;off.disabled=true;say('Войди в аккаунт VALHALLA, чтобы настроить уведомления.');return;}if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){btn.disabled=true;off.disabled=true;say('Этот браузер не поддерживает Web Push. На iPhone открой установленную VALHALLA с экрана «Домой».');return;}try{const sub=await currentSubscription();btn.disabled=false;off.disabled=!sub;say(sub?'Уведомления подключены на этом устройстве.':'Уведомления пока не включены на этом устройстве.');}catch(e){say('Не удалось проверить подписку: '+e.message);}}
  async function enable(){try{if(!getUser())throw new Error('Сначала войди в аккаунт VALHALLA.');if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw new Error('Web Push не поддерживается этим браузером.');if(!window.isSecureContext)throw new Error('Для уведомлений требуется HTTPS.');say('Запрашиваем разрешение…');const permission=await Notification.requestPermission();if(permission!=='granted')throw new Error('Разрешение на уведомления не выдано.');const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});await navigator.serviceWorker.ready;const keyRes=await fetch(PUSH_API+'/vapid-public-key');if(!keyRes.ok)throw new Error('Сервер Push ещё не настроен (VAPID).');const {publicKey}=await keyRes.json();if(!publicKey)throw new Error('Сервер не вернул публичный ключ.');let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(publicKey)});const token=await sessionToken();await api('/subscribe',token,{...sub.toJSON(),preferences:prefs()});say('Уведомления включены. Настройки сохранены.');await updateStatus();}catch(e){say(e.message||'Не удалось включить уведомления.');}}
  async function disable(){try{const sub=await currentSubscription();if(!sub){say('На этом устройстве активной подписки нет.');await updateStatus();return;}const token=await sessionToken();await api('/unsubscribe',token,{endpoint:sub.endpoint});await sub.unsubscribe();say('Уведомления отключены на этом устройстве.');await updateStatus();}catch(e){say(e.message||'Не удалось отключить уведомления.');}}
- document.addEventListener('DOMContentLoaded',()=>{document.getElementById('enablePushBtn')?.addEventListener('click',enable);document.getElementById('disablePushBtn')?.addEventListener('click',disable);document.querySelectorAll('[data-push-pref]').forEach(x=>x.addEventListener('change',async()=>{try{const sub=await currentSubscription();if(!sub)return;const token=await sessionToken();await api('/subscribe',token,{...sub.toJSON(),preferences:prefs()});say('Настройки уведомлений сохранены.');}catch(e){say(e.message);}}));updateStatus();});
+ document.addEventListener('DOMContentLoaded',()=>{document.getElementById('enablePushBtn')?.addEventListener('click',enable);document.getElementById('disablePushBtn')?.addEventListener('click',disable);document.querySelectorAll('[data-push-pref]').forEach(x=>x.addEventListener('change',()=>savePrefs().then(()=>say('Настройки уведомлений сохранены.')).catch(e=>say(e.message))));document.getElementById('pushReminderTime')?.addEventListener('change',()=>savePrefs().then(()=>say('Время напоминания сохранено.')).catch(e=>say(e.message)));updateStatus();});
  if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{}));}
- window.addEventListener('valhalla:auth-updated',updateStatus);
- window.addEventListener('focus',updateStatus);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateStatus();});
+ window.addEventListener('valhalla:auth-updated',updateStatus);window.addEventListener('focus',updateStatus);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateStatus();});
+})();
+</script>
+
+
+<script id="valhalla-push-deeplinks">
+(()=>{
+ const params=new URLSearchParams(location.search);
+ const route=params.get('push');
+ if(!['friends','clan','training'].includes(route))return;
+ let attempts=0,done=false;
+ const clean=()=>{const u=new URL(location.href);u.searchParams.delete('push');history.replaceState(history.state,'',u.pathname+u.search+u.hash)};
+ const open=()=>{
+  if(done)return;
+  const user=window.getValhallaCurrentUser?.();
+  if(!user||typeof window.showPage!=='function'||(route==='friends'&&typeof window.valhallaShowFriends!=='function')){
+   if(++attempts<80)setTimeout(open,250);
+   return;
+  }
+  done=true;
+  if(route==='friends'){
+   window.showPage('community');
+   setTimeout(()=>window.valhallaShowFriends(),350);
+  }else if(route==='clan'){
+   window.showPage('community');
+   setTimeout(()=>document.getElementById('communityClanInvites')?.scrollIntoView({behavior:'smooth',block:'start'}),450);
+  }else{
+   window.showPage('training');
+   setTimeout(()=>document.getElementById('trainingForm')?.scrollIntoView({behavior:'smooth',block:'start'}),350);
+  }
+  clean();
+ };
+ window.addEventListener('valhalla:auth-updated',open);
+ window.addEventListener('load',open);
+ document.addEventListener('DOMContentLoaded',open);
+ setTimeout(open,300);
 })();
 </script>
 
