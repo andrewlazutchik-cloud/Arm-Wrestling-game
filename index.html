@@ -46,6 +46,7 @@
 .community-shortcut{display:inline-flex;align-items:center;gap:7px;margin-left:10px;padding:9px 12px;border:1px solid rgba(197,164,91,.55);border-radius:12px;background:rgba(197,164,91,.10);color:#e5cf9a;font:600 13px inherit;cursor:pointer;white-space:nowrap}
 .community-shortcut:active{transform:translateY(1px)}
 @media(max-width:520px){.community-shortcut{padding:8px 9px;font-size:12px;margin-left:6px}.community-shortcut span{display:inline}}
+
 </style>
 <style>
 :root { color-scheme: dark; }
@@ -1245,34 +1246,57 @@ input::placeholder, textarea::placeholder {
 .page-lobby.has-focus .lobby-back{display:inline-flex}
 @media(min-width:721px){.page-lobby-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.page-lobby-link{min-height:66px}}
 @media(max-width:380px){.page-lobby{padding:12px}.page-lobby-grid{gap:7px}.page-lobby-link{padding:9px;gap:7px}.page-lobby-link .lobby-mark{flex-basis:27px;width:27px;height:27px}.page-lobby-link strong{font-size:12px}}
+/* VALHALLA lobby screens: compact hierarchy and clearer contrast */
+.page-lobby{margin:12px 0 18px;padding:12px 14px 14px;border:1px solid #46514d;border-radius:13px;background:linear-gradient(145deg,#1c2829 0%,#11191b 72%);box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.page-lobby-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.page-lobby-kicker{font-size:10px;letter-spacing:.16em;color:#d0ae70}.page-lobby-caption{font-size:9px;letter-spacing:.14em;color:#8d9995}
+.page-lobby-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.page-lobby-link{display:flex;align-items:center;gap:9px;min-width:0;min-height:58px;padding:9px 10px;border:1px solid #48534f;border-radius:9px;background:linear-gradient(145deg,#263235,#151d1f 70%);color:#eee8d9;text-align:left;box-shadow:inset 0 1px rgba(255,255,255,.045);transition:background .18s,border-color .18s,transform .18s}.page-lobby-link:active{transform:scale(.985)}.page-lobby-link:hover,.page-lobby-link:focus-visible{border-color:#c19a5b;background:linear-gradient(145deg,#3a3428,#1b2222);outline:none}.page-lobby-link .lobby-mark{display:grid;place-items:center;flex:0 0 31px;width:31px;height:31px;border:1px solid #8e744b;border-radius:8px;background:#211f19;color:#d9b875;font:18px Georgia,serif}.page-lobby-link .lobby-copy{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}.page-lobby-link strong{font:600 12px/1.25 system-ui,sans-serif;letter-spacing:.015em}.page-lobby-link small{font:10px/1.25 system-ui,sans-serif;color:#aab4b0}.page-lobby-link .lobby-arrow{color:#c6a568;font-size:14px}.lobby-screen{margin:12px 0 24px;padding:15px;border-radius:13px;border:1px solid #a0804d;background:linear-gradient(150deg,#202b2b 0%,#11191b 58%,#0d1315 100%);box-shadow:0 12px 28px rgba(0,0,0,.32)}.lobby-screen-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #3d4945}.lobby-back-btn{border:1px solid #746044;border-radius:7px;padding:7px 12px;background:#252820;color:#e4c58a;font-weight:650}.lobby-screen-kicker{font-size:9px;letter-spacing:.17em;color:#b79a68}.lobby-screen-title{display:flex;align-items:center;gap:12px;padding:14px 0 12px}.lobby-screen-rune{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #a1814e;border-radius:10px;background:#29251d;color:#e1bd78;font:24px Georgia,serif}.lobby-screen-title h2{margin:0 0 3px;font:700 22px/1.12 Georgia,serif;color:#f0e7d4}.lobby-screen-title p{margin:0;color:#aab5b0;font-size:12px}.lobby-screen-content>.card{margin:0!important;width:100%;grid-column:1/-1}.lobby-screen-content>.card+.card{margin-top:10px!important}.lobby-screen-content{min-width:0}.page-lobby[hidden]{display:none!important}
+@media(min-width:721px){.page-lobby-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.page-lobby-link{min-height:62px}}
+@media(max-width:380px){.page-lobby{padding:10px}.page-lobby-grid{gap:6px}.page-lobby-link{padding:8px;gap:7px;min-height:54px}.page-lobby-link .lobby-mark{flex-basis:28px;width:28px;height:28px}.page-lobby-link strong{font-size:11px}.page-lobby-link small{font-size:9px}.lobby-screen{padding:12px}.lobby-screen-title h2{font-size:20px}}
+
+.page.lobby-open>*:not(.lobby-screen){display:none!important}.page.lobby-open>.lobby-screen{display:block!important}
 </style>
-<script id="valhalla-section-lobbies-v1">
+<script id="valhalla-section-lobbies-v2">
 (()=>{
  const $=id=>document.getElementById(id);
  const configs={
-  home:{items:[['Тренировки','Создать занятие','training','ᚱ','page'],['Прогресс','Сила и показатели','development','ᛉ','page'],['Сообщество','Друзья и кланы','community','ᛟ','page'],['Профиль','Досье атлета','profile','ᚦ','page']]},
-  training:{items:[['Новая тренировка','Упражнения и подходы','trainingForm','ᚱ'],['Расписание','План занятий','scheduleForm','ᚷ'],['Летопись','Прошлые тренировки','history','ᚲ','page'],['Прогресс','Аналитика результатов','history','ᛉ','page']]},
+  home:{items:[['Зал испытаний','Тренировки и планы','training','ᚱ','page'],['Путь атлета','Прогресс и показатели','development','ᛉ','page'],['Великий зал','Друзья и кланы','community','ᛟ','page'],['Досье воина','Личные данные','profile','ᚦ','page']]},
+  training:{items:[['Новая тренировка','Упражнения и подходы','trainingForm','ᚱ'],['Расписание','План занятий','scheduleForm','ᚷ'],['Летопись','Прошлые тренировки','history','ᚲ','page'],['Аналитика','Динамика результатов','history','ᛉ','page']]},
   profile:{items:[['Досье атлета','Личные данные','profileForm','ᛟ'],['Антропометрия','Измерения тела','measureForm','ᚦ'],['Силовые показатели','Личные рекорды','recordForm','ᚴ'],['Восстановление','Сон и самочувствие','recoveryForm','ᛃ']]},
   development:{items:[['Характеристики','Направления развития','devAttributes','ᛉ'],['Испытания','Текущие цели','devQuests','ᚱ'],['Отчёт','Динамика прогресса','devReport','ᚲ'],['Летопись','Последние события','devTimeline','ᚷ']]},
   path:{items:[['Специализации','Выбор направления','v30Specialties','ᚠ'],['Дерево пути','30 последовательных этапов','v30Tree','ᚱ'],['Сезон','Сезонная летопись','v30SeasonPanel','ᚲ']]},
-  history:{items:[['Аналитика','Общие показатели','analyticsSummary','ᛉ'],['Летопись','Архив тренировок','historySearch','ᚲ']]},
+  history:{items:[['Аналитика','Общие показатели','analyticsSummary','ᛉ'],['Архив тренировок','Поиск и фильтры','historySearch','ᚲ']]},
   academy:{items:[['База знаний','Темы и техника','academyTopics','ᚨ'],['Ранги','Шесть ступеней','rankList','ᛟ']]},
   ranks:{items:[['Лестница рангов','Текущий и будущие ранги','dedicatedRankList','ᛟ']]},
   achievements:{items:[['Записать достижение','Добавить событие','achievementForm','ᛃ'],['Достижения','Твоя летопись','customAchievementList','ᚲ'],['Силовые результаты','Личные рекорды','achievementList','ᚴ']]},
   data:{items:[['Экспорт','Сохранить резервную копию','exportBtn','ᛉ'],['Импорт','Загрузить архив','importFile','ᚠ'],['Сброс','Управление данными','resetBtn','⚙']]},
   community:{items:[['Поиск воинов','Найти спортсменов','communitySearch','ᛟ'],['Кланы','Сообщество и команды','communityClanSearch','ᚦ'],['Друзья','Список и заявки','communityFriendsBtn','ᚷ'],['Рейтинг','Таблица воинов','communityRankingBtn','ᛉ']]}
  };
- function targetFor(id){return $(id)}
- function navigate(item){const [label,desc,target,mark,type]=item; if(type==='page'){window.showPage(target);return} const el=targetFor(target);if(!el){if(target==='communityClanSearch'){$('community')?.querySelector('.community-grid')?.scrollIntoView({behavior:'smooth',block:'start'});return}return} el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('lobby-focus-target');setTimeout(()=>el.classList.remove('lobby-focus-target'),1100)}
- function build(id,page){const cfg=configs[id];if(!cfg)return;const panel=document.createElement('nav');panel.className='page-lobby';panel.setAttribute('aria-label','Быстрая навигация по разделу');panel.innerHTML=`<div class="page-lobby-head"><span class="page-lobby-kicker">БЫСТРЫЙ ДОСТУП</span><span class="page-lobby-caption">ВЫБЕРИ ЗОНУ</span></div><div class="page-lobby-grid">${cfg.items.map((it,i)=>`<button class="page-lobby-link" type="button" data-lobby-index="${i}"><span class="lobby-mark" aria-hidden="true">${it[3]}</span><span class="lobby-copy"><strong>${it[0]}</strong><small>${it[1]}</small></span></button>`).join('')}</div>`;
-  panel.querySelectorAll('[data-lobby-index]').forEach(btn=>btn.addEventListener('click',()=>navigate(cfg.items[Number(btn.dataset.lobbyIndex)])));
-  if(id==='training'){$('trainingGameHub')?.insertAdjacentElement('afterend',panel)}
-  else if(id==='home'){$('home')?.querySelector('.home-welcome')?.insertAdjacentElement('afterend',panel)}
-  else {const anchors={profile:'#profile .athlete-profile-main h2',development:'#development .development-hero',path:'#path .v30-hero',history:'#history h2',academy:'#academy .academy-hero',ranks:'#ranks .rank-hero h2',achievements:'#achievements h2',data:'#data h2',community:'#community .community-hero'};const anchor=page.querySelector(anchors[id]||':scope > h2');if(anchor)anchor.insertAdjacentElement('afterend',panel);else page.insertAdjacentElement('afterbegin',panel)}
+ const placements={profile:'#profile .athlete-profile-main h2',development:'#development .development-hero',path:'#path .v30-hero',history:'#history h2',academy:'#academy .academy-hero',ranks:'#ranks .rank-hero h2',achievements:'#achievements h2',data:'#data h2',community:'#community .community-hero'};
+ function pageOf(el){return el?.closest('.page')}
+ function getPanelTarget(id){const el=$(id);if(!el)return null;if(id==='communitySearch'||id==='communityClanSearch')return el.closest('section.card')||el.parentElement;if(id==='communityFriendsBtn'||id==='communityRankingBtn')return el.closest('.community-hero')||el.parentElement;if(id==='resetBtn')return el.closest('.card');return el.closest('.card')||el}
+ function openLobby(page,panel,item){const [label,desc,target]=item;const targetEl=getPanelTarget(target);if(!targetEl)return;
+  if(panel._restore){closeLobby(panel)}
+  const placeholder=document.createComment('VALHALLA lobby content');targetEl.parentNode.insertBefore(placeholder,targetEl);
+  const screen=document.createElement('section');screen.className='lobby-screen card';screen.innerHTML=`<div class="lobby-screen-top"><button type="button" class="lobby-back-btn">← Назад</button><div class="lobby-screen-kicker">${page.id==='training'?'ЗАЛ ИСПЫТАНИЙ':'VALHALLA · РАЗДЕЛ'}</div></div><div class="lobby-screen-title"><span class="lobby-screen-rune">${item[3]}</span><div><h2>${label}</h2><p>${desc}</p></div></div><div class="lobby-screen-content"></div>`;
+  screen.querySelector('.lobby-screen-content').appendChild(targetEl);
+  page.appendChild(screen);panel.hidden=true;page.classList.add('lobby-open');
+  panel._restore=()=>{placeholder.parentNode?.insertBefore(targetEl,placeholder);placeholder.remove();screen.remove();panel.hidden=false;page.classList.remove('lobby-open');panel._restore=null;window.scrollTo({top:0,behavior:'auto'})};
+  screen.querySelector('.lobby-back-btn').addEventListener('click',()=>closeLobby(panel));
+  window.scrollTo({top:0,behavior:'auto'});
+  if(target==='communityFriendsBtn'||target==='communityRankingBtn')targetEl.querySelector('#'+target)?.click();
+  if(target==='history') { if(typeof window.renderHistory==='function')window.renderHistory(); }
+ }
+ function closeLobby(panel){panel?._restore?.()}
+ function navigate(page,panel,item){const target=item[2];if(item[4]==='page'){window.showPage(target);return}openLobby(page,panel,item)}
+ function build(id,page){const cfg=configs[id];if(!cfg)return;const panel=document.createElement('nav');panel.className='page-lobby';panel.setAttribute('aria-label','Навигация раздела');panel.innerHTML=`<div class="page-lobby-head"><span class="page-lobby-kicker">РАЗДЕЛЫ И ИНСТРУМЕНТЫ</span><span class="page-lobby-caption">ВЫБЕРИ РАЗДЕЛ</span></div><div class="page-lobby-grid">${cfg.items.map((it,i)=>`<button class="page-lobby-link" type="button" data-lobby-index="${i}"><span class="lobby-mark" aria-hidden="true">${it[3]}</span><span class="lobby-copy"><strong>${it[0]}</strong><small>${it[1]}</small></span><span class="lobby-arrow" aria-hidden="true">↗</span></button>`).join('')}</div>`;
+  panel.querySelectorAll('[data-lobby-index]').forEach(btn=>btn.addEventListener('click',()=>navigate(page,panel,cfg.items[Number(btn.dataset.lobbyIndex)])));
+  if(id==='training')$('trainingGameHub')?.insertAdjacentElement('afterend',panel);
+  else if(id==='home')$('home')?.querySelector('.home-welcome')?.insertAdjacentElement('afterend',panel);
+  else {const anchor=page.querySelector(placements[id]||':scope > h2');if(anchor)anchor.insertAdjacentElement('afterend',panel);else page.insertAdjacentElement('afterbegin',panel)}
  }
  Object.entries(configs).forEach(([id])=>{const page=$(id);if(page)build(id,page)});
- // Bring jump destinations into view below the fixed header and preserve the bottom safe area.
- const style=document.createElement('style');style.textContent='.lobby-focus-target{scroll-margin-top:18px;outline:1px solid rgba(196,154,84,.62);outline-offset:5px;transition:outline-color .25s}';document.head.appendChild(style);
+ window.VALHALLA_CLOSE_LOBBY=()=>document.querySelectorAll('.page-lobby').forEach(closeLobby);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')window.VALHALLA_CLOSE_LOBBY()});
 })();
 </script>
 
